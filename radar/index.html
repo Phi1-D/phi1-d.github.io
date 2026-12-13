@@ -56,6 +56,30 @@ body.night .stage{filter:brightness(.45)}
 .rlist li{font-size:17px;display:flex;gap:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rlist b{color:#ffb39f;font-variant-numeric:tabular-nums;flex:none}
 .foot{grid-column:1/-1;display:grid;grid-template-columns:auto auto 1fr;gap:14px}
+/* Portrait: radar on top, details below, footer at the bottom */
+body.portrait .stage{width:800px;height:1332px;grid-template-columns:1fr 1fr;grid-template-rows:740px minmax(0,1fr) 124px}
+body.portrait .scope{grid-column:1/-1}
+body.portrait .side{grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr)}
+body.portrait #now{grid-row:1/3}
+body.portrait .route{font-size:26px}
+body.portrait .clock{font-size:46px}
+body.portrait .fact p{font-size:17px}
+body.portrait .foot .card{padding:10px 16px}
+.tag{cursor:pointer}
+.tag small u{text-decoration:none;color:var(--ph);border-bottom:1px dotted var(--ph)}
+.set{position:absolute;inset:0;background:rgba(5,10,11,.82);display:none;align-items:center;justify-content:center;z-index:5}
+.set.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px 30px;width:620px;max-width:92%}
+.box h2{margin:0 0 6px;font-size:30px}
+.box p{margin:0 0 14px;color:var(--mute)}
+.box .row{display:flex;gap:10px;margin-bottom:14px}
+.box input{flex:1;font:inherit;font-size:24px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:#0e1918;color:var(--ink)}
+.box button{font:inherit;font-size:21px;padding:12px 18px;border-radius:14px;border:0;background:#1f3331;color:var(--ink);cursor:pointer}
+.box button.go{background:var(--ph);color:#06140e;font-weight:700}
+.box .opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.box .opts button.on{background:var(--ph);color:#06140e;font-weight:700}
+.box .msg{min-height:26px;color:#ffb39f;margin-bottom:10px}
+.box .lbl2{font-size:16px;color:var(--mute);margin:4px 0 8px}
 .foot .card{display:flex;align-items:center;gap:16px;padding:10px 22px}
 .clock{font-size:56px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .date{font-size:20px;color:var(--mute);line-height:1.2}
@@ -69,8 +93,8 @@ body.night .stage{filter:brightness(.45)}
 <div class="stage" id="stage">
   <section class="scope">
     <canvas id="cv"></canvas>
-    <div class="tag">Dad's Radar<small id="place">Centred on home</small></div>
-    <div class="rng">Rings every 5 miles<br>Tap a plane for details</div>
+    <div class="tag" id="tag">Dad's Radar<small><span id="place">Centred on home</span> · <u>change</u></small></div>
+    <div class="rng"><span id="rngTxt">Rings every 5 miles</span><br>Tap a plane for details</div>
     <div class="signal" id="signal">Tuning in&hellip;</div>
   </section>
   <aside class="side">
@@ -84,6 +108,16 @@ body.night .stage{filter:brightness(.45)}
       <ul class="rlist" id="rare"><li style="color:var(--mute)">Nothing unusual yet</li></ul>
     </div>
   </aside>
+  <div class="set" id="set"><div class="box">
+    <h2>Where is home?</h2>
+    <p>Type a postcode or a town, then tap Find.</p>
+    <div class="row"><input id="q" placeholder="e.g. SO45 or Hythe" autocomplete="off"><button class="go" id="find">Find</button></div>
+    <div class="msg" id="msg"></div>
+    <div class="opts" id="hits"></div>
+    <div class="lbl2">Radar range</div>
+    <div class="opts" id="ranges"><button data-r="10">10 miles</button><button data-r="20">20 miles</button><button data-r="30">30 miles</button></div>
+    <div class="row" style="justify-content:flex-end;margin:0"><button id="close">Done</button></div>
+  </div></div>
   <footer class="foot">
     <div class="card"><div class="clock" id="clk">--:--</div><div class="date" id="dt"></div></div>
     <div class="card wx"><b id="wxT">&ndash;</b><span id="wxD">Weather loading</span></div>
@@ -99,19 +133,25 @@ const PLACES = {  // add "#coventry" to the address to test from Coventry
   home: { lat: 50.86, lon: -1.40, name: "Hythe" },
   coventry: { lat: 52.41, lon: -1.47, name: "Coventry (test)" }
 };
-const RANGE = 20;            // miles to the outer ring
+let RANGE = 20;              // miles to the outer ring (changeable on screen)
 const POLL_MS = 8000;        // how often to ask for aircraft
 const KT2MPH = 1.15078, MI_PER_DEG = 69.05;
 
 let spot = PLACES.home;
 try {
   const h = location.hash.slice(1).toLowerCase();
-  if (PLACES[h]) localStorage.setItem("radarPlace", h);
-  const saved = localStorage.getItem("radarPlace");
-  if (saved && PLACES[saved]) spot = PLACES[saved];
+  if (PLACES[h]) localStorage.setItem("radarSpot", JSON.stringify(PLACES[h]));
+  const sv = JSON.parse(localStorage.getItem("radarSpot") || "null");
+  if (sv && isFinite(sv.lat) && isFinite(sv.lon)) spot = sv;
+  const rg = Number(localStorage.getItem("radarRange")); if ([10, 20, 30].includes(rg)) RANGE = rg;
 } catch (e) {}
-document.getElementById("place").textContent = "Centred on home · " + spot.name;
-const COSL = Math.cos(spot.lat * Math.PI / 180);
+let COSL = Math.cos(spot.lat * Math.PI / 180);
+const ringStep = () => RANGE > 20 ? 10 : 5;
+function showPlace() {
+  document.getElementById("place").textContent = "Centred on " + spot.name;
+  document.getElementById("rngTxt").textContent = "Rings every " + ringStep() + " miles";
+}
+showPlace();
 const toMiles = (lat, lon) => [(lon - spot.lon) * COSL * MI_PER_DEG, (lat - spot.lat) * MI_PER_DEG];
 
 // Map features (lat, lon), drawn when within range
@@ -228,7 +268,7 @@ function drawToday() {
 let planes = [], lastOk = 0, featured = null, manualUntil = 0;
 async function poll() {
   try {
-    const r = await fetch(RELAY + "?lat=" + spot.lat + "&lon=" + spot.lon + "&r=30", { cache: "no-store" });
+    const r = await fetch(RELAY + "?lat=" + spot.lat.toFixed(2) + "&lon=" + spot.lon.toFixed(2) + "&r=" + Math.min(50, Math.round(RANGE * 0.87 + 8)), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
     const now = performance.now();
@@ -282,7 +322,7 @@ function lookup(a) {
 function pickFeatured() {
   if (performance.now() < manualUntil && featured && planes.some(p => p.a.hex === featured)) return;
   let best = null, bd = 1e9;
-  planes.forEach(p => { const d = Math.hypot(p.x, p.y); if (d < bd) { bd = d; best = p.a.hex; } });
+  planes.forEach(p => { const d = Math.hypot(p.x, p.y); if (d < bd && d <= RANGE + 5) { bd = d; best = p.a.hex; } });
   if (best !== featured) { featured = best; lastPanel = ""; }
 }
 let lastPanel = "";
@@ -319,8 +359,10 @@ function showSpecial() {
 const stage = $("stage"), cv = $("cv"), ctx = cv.getContext("2d");
 let W = 0, H = 0, R = 0, cx = 0, cy = 0, sweep = 0, lastT = performance.now();
 function fit() {
-  const s = Math.min(innerWidth / 1332, innerHeight / 800);
-  stage.style.transform = "translate(" + (innerWidth - 1332 * s) / 2 + "px," + (innerHeight - 800 * s) / 2 + "px) scale(" + s + ")";
+  const por = innerHeight > innerWidth, SW = por ? 800 : 1332, SH = por ? 1332 : 800;
+  document.body.classList.toggle("portrait", por);
+  const s = Math.min(innerWidth / SW, innerHeight / SH);
+  stage.style.transform = "translate(" + (innerWidth - SW * s) / 2 + "px," + (innerHeight - SH * s) / 2 + "px) scale(" + s + ")";
   const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
   R = Math.min(W, H) / 2 - 36; cx = W / 2; cy = H / 2 + 10;
 }
@@ -336,12 +378,13 @@ function frame(now) {
   line(IOW, true); ctx.fill(); ctx.stroke();
   ctx.restore();
   ctx.strokeStyle = "rgba(125,255,168,.28)"; ctx.lineWidth = 1;
-  for (let m = 5; m <= RANGE; m += 5) { ctx.beginPath(); ctx.arc(cx, cy, m / RANGE * R, 0, Math.PI * 2); ctx.stroke(); }
+  const stp = ringStep();
+  for (let m = stp; m <= RANGE; m += stp) { ctx.beginPath(); ctx.arc(cx, cy, m / RANGE * R, 0, Math.PI * 2); ctx.stroke(); }
   ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(125,255,168,.75)"; ctx.font = '700 20px "Atkinson Hyperlegible",sans-serif';
   [["N", 0, -R - 18], ["S", 0, R + 18], ["E", R + 18, 0], ["W", -R - 18, 0]].forEach(([t, x, y]) => ctx.fillText(t, cx + x, cy + y));
   ctx.font = '14px "Atkinson Hyperlegible",sans-serif'; ctx.fillStyle = "rgba(159,179,173,.8)";
-  for (let m = 5; m <= RANGE; m += 5) ctx.fillText(m + " mi", cx + m / RANGE * R * .71 + 16, cy - m / RANGE * R * .71);
+  for (let m = stp; m <= RANGE; m += stp) ctx.fillText(m + " mi", cx + m / RANGE * R * .71 + 16, cy - m / RANGE * R * .71);
   AIRPORTS.forEach(([n, la, lo]) => { const [mx, my] = toMiles(la, lo); if (Math.hypot(mx, my) > RANGE) return; const [x, y] = px(mx, my);
     ctx.strokeStyle = "rgba(243,241,234,.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 7, y + 4); ctx.lineTo(x + 7, y - 4); ctx.stroke();
     ctx.fillStyle = "rgba(243,241,234,.75)"; ctx.textAlign = "left"; ctx.font = '15px "Atkinson Hyperlegible",sans-serif'; ctx.fillText(n, x + 10, y + 1); });
@@ -416,7 +459,46 @@ async function checkVersion() {
   try { const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim(); if (version && v !== version) location.reload(); version = v; } catch (e) {}
 }
 
-addEventListener("resize", fit); fit(); tick(); drawToday(); weather(); poll(); checkVersion();
+// ---------- Change location and range on screen ----------
+const setEl = $("set");
+function openSet() { setEl.classList.add("on"); $("msg").textContent = ""; $("hits").innerHTML = ""; markRange(); }
+function markRange() { [...$("ranges").children].forEach(b => b.classList.toggle("on", Number(b.dataset.r) === RANGE)); }
+function useSpot(p) {
+  spot = { lat: Math.round(p.lat * 100) / 100, lon: Math.round(p.lon * 100) / 100, name: p.name };  // about 1 km: close enough, and private
+  COSL = Math.cos(spot.lat * Math.PI / 180);
+  store("radarSpot", spot); showPlace(); planes = []; featured = null; lastPanel = ""; poll(); weather();
+  $("msg").textContent = ""; $("hits").innerHTML = '<button class="on">Now centred on ' + esc(spot.name) + "</button>";
+}
+async function find() {
+  const q = $("q").value.trim(); if (!q) return;
+  $("msg").textContent = "Searching…"; $("hits").innerHTML = "";
+  try {
+    const pc = q.toUpperCase().replace(/\s+/g, "");
+    let hits = [];
+    if (/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(pc)) {
+      const j = await (await fetch("https://api.postcodes.io/postcodes/" + pc)).json();
+      if (j.result) hits = [{ lat: j.result.latitude, lon: j.result.longitude, name: j.result.parish || j.result.admin_ward || j.result.admin_district }];
+    } else if (/^[A-Z]{1,2}\d[A-Z\d]?$/.test(pc)) {
+      const j = await (await fetch("https://api.postcodes.io/outcodes/" + pc)).json();
+      if (j.result) hits = [{ lat: j.result.latitude, lon: j.result.longitude, name: (j.result.admin_district || [pc])[0] + " (" + pc + ")" }];
+    } else {
+      const j = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&countryCode=GB&name=" + encodeURIComponent(q))).json();
+      hits = (j.results || []).map(r => ({ lat: r.latitude, lon: r.longitude, name: r.name, area: r.admin2 || r.admin1 || "" }));
+    }
+    if (!hits.length) { $("msg").textContent = "Couldn't find that. Try a postcode, like SO45 4AA."; return; }
+    $("msg").textContent = hits.length > 1 ? "Which one?" : "";
+    if (hits.length === 1) return useSpot(hits[0]);
+    $("hits").innerHTML = hits.map((h, i) => '<button data-i="' + i + '">' + esc(h.name) + (h.area ? ", " + esc(h.area) : "") + "</button>").join("");
+    [...$("hits").children].forEach(b => b.onclick = () => useSpot(hits[Number(b.dataset.i)]));
+  } catch (e) { $("msg").textContent = "No connection. Check the Wi-Fi and try again."; }
+}
+$("tag").addEventListener("click", openSet);
+$("find").addEventListener("click", find);
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") find(); });
+$("close").addEventListener("click", () => setEl.classList.remove("on"));
+$("ranges").addEventListener("click", e => { const r = Number(e.target.dataset && e.target.dataset.r); if (!r) return; RANGE = r; try { localStorage.setItem("radarRange", r); } catch (x) {} showPlace(); markRange(); poll(); });
+
+addEventListener("resize", fit); addEventListener("orientationchange", () => setTimeout(fit, 300)); fit(); tick(); drawToday(); weather(); poll(); checkVersion();
 setInterval(tick, 10000); setInterval(poll, POLL_MS); setInterval(weather, 15 * 60000); setInterval(checkVersion, 15 * 60000);
 requestAnimationFrame(frame);
 }
