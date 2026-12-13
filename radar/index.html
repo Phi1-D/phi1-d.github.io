@@ -30,7 +30,8 @@ body.night .stage{filter:brightness(.45)}
 .side{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;min-height:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px 18px;overflow:hidden}
 .lbl{font-size:19px;color:var(--mute);margin:0 0 2px}
-.nowhd{display:flex;justify-content:space-between;align-items:center}
+.nowhd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nowhd .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .back{font:inherit;font-size:16px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:2px 12px;display:none;cursor:pointer}
 .back.on{display:block}
 .air{font-size:23px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -126,7 +127,7 @@ body.portrait .wx{order:4}
     <div class="signal" id="signal">Tuning in&hellip;</div>
   </section>
   <aside class="side">
-    <div class="card" id="now"><div class="nowhd"><p class="lbl" id="nowLbl">Nearest to you now</p><button class="back" id="back">Back to nearest</button></div><div id="nowBody"><div class="empty">Waiting for the first plane&hellip;</div></div></div>
+    <div class="card" id="now"><div class="nowhd"><p class="lbl" id="nowLbl">Nearest now</p><button class="back" id="back">Back to nearest</button></div><div id="nowBody"><div class="empty">Waiting for the first plane&hellip;</div></div></div>
     <div class="card special off" id="sp"><div class="dot"></div><div><b id="spHead">No special visitors right now</b><span id="spTxt">Rare and military aircraft will appear here</span></div></div>
     <div class="card today">
       <p class="lbl">Today so far</p>
@@ -407,7 +408,7 @@ function drawPanel(now) {
   const pic = inf.photo ? '<div class="pic" style="background-image:url(\'' + esc(inf.photo) + '\')"></div>'
     : '';  // no photo: show nothing rather than a generic drawing
   const picked = performance.now() < manualUntil;
-  $("nowLbl").textContent = picked ? "The plane you picked" : "Nearest to you now"; $("back").classList.toggle("on", picked);
+  $("nowLbl").textContent = picked ? "The plane you picked" : "Nearest to " + (spot.name || "you") + " now"; $("back").classList.toggle("on", picked);
   $("nowBody").innerHTML = '<div class="air">' + esc(who ? who + " · " + cs : cs) + '</div><div class="route">' + route + '</div><div class="type">' + esc(type || "\u00a0") + "</div>" + pic +
     '<div class="nums"><div><b>' + alt + '</b><span>height, feet</span></div><div><b>' + fmt((a.gs || 0) * KT2MPH) + '</b><span>speed, mph</span></div><div><b>' + d.toFixed(1) + '</b><span>miles away</span></div></div>' +
     '<div class="where">' + look + climb + "</div>";
