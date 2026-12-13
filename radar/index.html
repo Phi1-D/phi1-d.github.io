@@ -337,9 +337,10 @@ function pos(p, now) {
 }
 
 // ---------- Route and aircraft lookups (adsbdb, cached on the tablet) ----------
-const info = load("radarInfo2", {});
+const info = load("radarInfo3", {});
 const pending = {};
 const infoFor = a => info[a.hex + "|" + (a.flight || "").trim()];
+const ap = x => x ? { n: (x.municipality || x.name || "").split(",").pop().trim(), lat: x.latitude, lon: x.longitude } : null;
 const getJ = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
 function lookup(a) {
   const cs = (a.flight || "").trim(), key = a.hex + "|" + cs;
@@ -355,11 +356,10 @@ function lookup(a) {
         owner: ac.registered_owner || "",
         photo: ac.url_photo_thumbnail || ac.url_photo || "",
         airline: fr.airline ? fr.airline.name : "",
-        from: fr.origin ? (fr.origin.municipality || fr.origin.name || "").split(",").pop().trim() : "",
-        to: fr.destination ? (fr.destination.municipality || fr.destination.name || "").split(",").pop().trim() : ""
+        from: ap(fr.origin), to: ap(fr.destination), via: ap(fr.midpoint)
       };
       const keys = Object.keys(info); if (keys.length > 400) keys.slice(0, 100).forEach(k => delete info[k]);
-      store("radarInfo2", info);
+      store("radarInfo3", info);
       lastPanel = "";
     });
   return null;
@@ -374,16 +374,33 @@ function pickFeatured() {
   if (best !== featured) { featured = best; lastPanel = ""; }
 }
 let lastPanel = "";
+// Which part of the route this aircraft is flying, checked against where it actually is.
+// Flight numbers are reused across legs and days, so a listed route is only shown if the plane plausibly sits on it.
+const gc = (a, b) => { const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 7918 * Math.asin(Math.min(1, Math.sqrt(h))); };
+const brg = (a, b) => { const r = Math.PI / 180, y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r), x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r); return (Math.atan2(y, x) / r + 360) % 360; };
+const onLeg = (p, f, t) => f && t && isFinite(f.lat) && isFinite(t.lat) && gc(f, p) + gc(p, t) <= gc(f, t) * 1.25 + 60;
+function routeLeg(a, inf) {
+  if (!inf || !inf.from || !inf.to || typeof inf.from !== "object") return null;
+  const p = { lat: a.lat, lon: a.lon }, f = inf.from, t = inf.to, v = inf.via;
+  if (v && v.n) {
+    const l1 = onLeg(p, f, v), l2 = onLeg(p, v, t);
+    if (l1 && l2) { const d = Math.abs(((brg(p, v) - (a.track || 0)) + 540) % 360 - 180); return d < 90 ? [f.n, v.n, "then on to " + t.n] : [v.n, t.n, "from " + f.n]; }
+    if (l1) return [f.n, v.n, "then on to " + t.n];
+    if (l2) return [v.n, t.n, "from " + f.n];
+    return null;
+  }
+  return onLeg(p, f, t) ? [f.n, t.n, ""] : null;
+}
 function drawPanel(now) {
   const p = planes.find(q => q.a.hex === featured);
   if (!p) { if (lastPanel !== "none") { $("nowBody").innerHTML = '<div class="empty">The sky is quiet right now</div>'; lastPanel = "none"; } return; }
   const a = p.a, [x, y] = pos(p, now), d = Math.hypot(x, y), inf = lookup(a) || {};
-  const key = a.hex + "|" + d.toFixed(1) + "|" + (inf.type || "") + (inf.from || "");
+  const key = a.hex + "|" + d.toFixed(1) + "|" + (inf.type || "") + (inf.from ? inf.from.n : "");
   if (key === lastPanel) return; lastPanel = key;
   const cs = (a.flight || "").trim() || a.r || a.hex.toUpperCase();
-  const who = inf.airline || inf.owner || a.ownOp || "";
-  const city = t => String(t).split(",").pop().trim();
-  const route = inf.from && inf.to ? esc(city(inf.from)) + " <i>&rarr;</i> " + esc(city(inf.to)) : (lookup(a) === null && !info[a.hex + "|" + (a.flight || "").trim()] ? "Looking up route…" : "Route not listed");
+  const who = (inf.airline || inf.owner || a.ownOp || "") + (routeLeg(a, inf) && routeLeg(a, inf)[2] ? " · " + routeLeg(a, inf)[2] : "");
+  const leg = routeLeg(a, inf);
+  const route = leg ? esc(leg[0]) + " <i>&rarr;</i> " + esc(leg[1]) : (lookup(a) === null && !info[a.hex + "|" + (a.flight || "").trim()] ? "Looking up route…" : "Route not listed");
   const tc = typeOf(a), type = inf.type || a.desc || RARE[tc] || TYPES[tc] || tc || "";
   const altN = typeof a.alt_baro === "number" ? a.alt_baro : typeof a.alt_geom === "number" ? a.alt_geom : null;
   const alt = altN == null ? "–" : fmt(altN);
