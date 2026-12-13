@@ -31,10 +31,10 @@ body.night .stage{filter:brightness(.45)}
 .route{font-size:30px;font-weight:700;line-height:1.1;margin:4px 0}
 .route i{font-style:normal;color:var(--ph)}
 .type{font-size:23px}
-.pic{height:78px;margin:8px 0;border-radius:12px;background:#0e1918 center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.pic{height:64px;margin:8px 0;border-radius:12px;background:#0e1918 center/cover no-repeat;display:flex;align-items:center;justify-content:center}
 .pic svg{width:80%;height:80%}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.nums div{background:#0e1918;border-radius:14px;padding:8px 12px}
+.nums div{background:#0e1918;border-radius:14px;padding:6px 12px}
 .nums b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
 .nums span{font-size:15px;color:var(--mute)}
 .where{font-size:20px;margin-top:6px}
@@ -47,14 +47,12 @@ body.night .stage{filter:brightness(.45)}
 .special b{color:#ffb39f;font-size:21px;display:block}
 .special.off b{color:var(--mute)}
 .special span{font-size:18px}
-.today{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;align-content:start}
-.today .lbl{grid-column:1/-1;margin:0}
-.today div b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
-.today div span{font-size:16px;color:var(--mute)}
-.today .rare{margin-top:4px;color:#ffb39f}
-.rlist{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.rlist li{font-size:17px;display:flex;gap:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rlist b{color:#ffb39f;font-variant-numeric:tabular-nums;flex:none}
+.today .lbl{margin:0 0 4px}
+.tl{display:flex;gap:14px;align-items:baseline;font-size:20px;padding:3px 0;border-top:1px solid var(--line)}
+.tl span{color:var(--mute);flex:none;min-width:110px;font-variant-numeric:tabular-nums}
+.tl b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tl b i{font-style:normal;font-weight:400;color:var(--mute)}
+.tl.rare span{color:#ffb39f}
 .foot{grid-column:1/-1;display:grid;grid-template-columns:auto auto 1fr;gap:14px}
 /* Portrait: radar on top, details below, footer at the bottom */
 body.portrait .stage{width:800px;height:1332px;grid-template-columns:1fr 1fr;grid-template-rows:740px minmax(0,1fr) 124px}
@@ -62,8 +60,9 @@ body.portrait .scope{grid-column:1/-1}
 body.portrait .side{grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr)}
 body.portrait #now{grid-row:1/3}
 body.portrait .route{font-size:26px}
+body.portrait .pic{height:78px}
 body.portrait .clock{font-size:46px}
-body.portrait .fact p{font-size:17px}
+body.portrait .locname{font-size:22px}
 body.portrait .foot .card{padding:10px 16px}
 .tag{cursor:pointer}
 .tag small u{text-decoration:none;color:var(--ph);border-bottom:1px dotted var(--ph)}
@@ -85,15 +84,16 @@ body.portrait .foot .card{padding:10px 16px}
 .date{font-size:20px;color:var(--mute);line-height:1.2}
 .wx b{font-size:34px}
 .wx span{font-size:17px;color:var(--mute);line-height:1.25}
-.fact p{margin:0;font-size:20px;line-height:1.3}
-.fact .lbl{margin:0 0 2px}
+.loc{cursor:pointer;justify-content:space-between}
+.loc .lbl{margin:0 0 2px}
+.locname{margin:0;font-size:28px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chg{font-size:18px;color:var(--ph);border:2px solid var(--ph);border-radius:999px;padding:6px 16px;flex:none}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
   <section class="scope">
     <canvas id="cv"></canvas>
-    <div class="tag" id="tag">Dad's Radar<small><span id="place">Centred on home</span> · <u>change</u></small></div>
     <div class="rng"><span id="rngTxt">Rings every 5 miles</span><br>Tap a plane for details</div>
     <div class="signal" id="signal">Tuning in&hellip;</div>
   </section>
@@ -101,11 +101,11 @@ body.portrait .foot .card{padding:10px 16px}
     <div class="card" id="now"><p class="lbl" id="nowLbl">Nearest to you now</p><div id="nowBody"><div class="empty">Waiting for the first plane&hellip;</div></div></div>
     <div class="card special off" id="sp"><div class="dot"></div><div><b id="spHead">No special visitors right now</b><span id="spTxt">Rare and military aircraft will appear here</span></div></div>
     <div class="card today">
-      <p class="lbl">Today so far</p>
-      <div><b id="tCount">0</b><span>planes seen</span></div>
-      <div><b id="tHigh">&ndash;</b><span id="tHighWho">highest</span></div>
-      <p class="lbl rare">Rare and unusual today</p>
-      <ul class="rlist" id="rare"><li style="color:var(--mute)">Nothing unusual yet</li></ul>
+      <p class="lbl">Today</p>
+      <div class="tl"><span>Planes seen</span><b id="tCount">0</b></div>
+      <div class="tl"><span>Highest</span><b id="tHigh">&ndash;</b></div>
+      <div class="tl"><span>Lowest</span><b id="tLow">&ndash;</b></div>
+      <div id="rare"></div>
     </div>
   </aside>
   <div class="set" id="set"><div class="box">
@@ -121,7 +121,7 @@ body.portrait .foot .card{padding:10px 16px}
   <footer class="foot">
     <div class="card"><div class="clock" id="clk">--:--</div><div class="date" id="dt"></div></div>
     <div class="card wx"><b id="wxT">&ndash;</b><span id="wxD">Weather loading</span></div>
-    <div class="card fact"><div><p class="lbl">Did you know?</p><p id="fact"></p></div></div>
+    <div class="card loc" id="loc"><div><p class="lbl">Radar centred on</p><p class="locname" id="place">Home</p></div><span class="chg">Change</span></div>
   </footer>
 </div>
 
@@ -148,7 +148,7 @@ try {
 let COSL = Math.cos(spot.lat * Math.PI / 180);
 const ringStep = () => RANGE > 20 ? 10 : 5;
 function showPlace() {
-  document.getElementById("place").textContent = "Centred on " + spot.name;
+  document.getElementById("place").textContent = spot.name;
   document.getElementById("rngTxt").textContent = "Rings every " + ringStep() + " miles";
 }
 showPlace();
@@ -175,7 +175,10 @@ const TYPES = {A319:"Airbus A319",A320:"Airbus A320",A20N:"Airbus A320neo",A321:
   CRJ9:"Bombardier CRJ900",BCS1:"Airbus A220-100",BCS3:"Airbus A220-300",C172:"Cessna 172",C152:"Cessna 152",PA28:"Piper Cherokee",DA40:"Diamond DA40",SR22:"Cirrus SR22",
   EC35:"Airbus H135 helicopter",EC45:"Airbus H145 helicopter",A169:"AW169 helicopter",A189:"AW189 helicopter",A139:"AW139 helicopter",R44:"Robinson R44 helicopter",GLF6:"Gulfstream G650 business jet",
   C68A:"Cessna Citation Latitude",PC12:"Pilatus PC-12",BE20:"Beechcraft King Air"};
+function typeOf(a) { const inf = infoFor(a); return a.t || (inf && inf.icao) || ""; }
+function isMil(a) { const inf = infoFor(a); return (a.dbFlags & 1) || (inf && /air force|navy|army|ministry of defence|military|luftwaffe|marine corps/i.test(inf.owner || "")); }
 function specialReason(a) {
+  a = Object.assign({}, a, { t: typeOf(a) }); if (isMil(a)) a.dbFlags = (a.dbFlags || 0) | 1;
   if (a.emergency && a.emergency !== "none") return "Emergency declared";
   if (a.squawk === "7700") return "Emergency squawk 7700";
   if (a.t && RARE[a.t]) return RARE[a.t];
@@ -243,13 +246,15 @@ function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); retur
 
 // ---------- Today's log (kept on the tablet, resets at midnight) ----------
 let day = load("radarDay", null);
-function freshDay() { return { key: todayKey(), seen: {}, high: 0, highWho: "", rare: [] }; }
+function freshDay() { return { key: todayKey(), seen: {}, high: 0, highWho: "", low: 0, lowWho: "", rare: [] }; }
 if (!day || day.key !== todayKey()) day = freshDay();
 function logPlane(a, name) {
   if (day.key !== todayKey()) day = freshDay();
   day.seen[a.hex] = 1;
   const alt = typeof a.alt_baro === "number" ? a.alt_baro : 0;
-  if (alt > day.high) { day.high = alt; day.highWho = (a.flight || "").trim() || a.t || ""; }
+  const who = (a.flight || "").trim() || a.r || "";
+  if (alt > day.high) { day.high = alt; day.highWho = who; }
+  if (alt > 0 && (!day.low || alt < day.low)) { day.low = alt; day.lowWho = who; }
   const why = specialReason(a);
   if (why && !day.rare.some(r => r.hex === a.hex)) {
     day.rare.unshift({ hex: a.hex, t: hhmm(new Date()), txt: why + ((a.flight || "").trim() ? " · " + a.flight.trim() : "") });
@@ -258,9 +263,10 @@ function logPlane(a, name) {
 }
 function drawToday() {
   $("tCount").textContent = Object.keys(day.seen).length;
-  $("tHigh").textContent = day.high ? fmt(day.high) + " ft" : "–";
-  $("tHighWho").textContent = day.high ? "highest · " + day.highWho : "highest";
-  $("rare").innerHTML = day.rare.length ? day.rare.map(r => "<li><b>" + esc(r.t) + "</b>" + esc(r.txt) + "</li>").join("") : '<li style="color:var(--mute)">Nothing unusual yet</li>';
+  $("tHigh").innerHTML = day.high ? fmt(day.high) + " ft <i>" + esc(day.highWho) + "</i>" : "–";
+  $("tLow").innerHTML = day.low ? fmt(day.low) + " ft <i>" + esc(day.lowWho) + "</i>" : "–";
+  $("rare").innerHTML = day.rare.length ? day.rare.map(r => '<div class="tl rare"><span>Rare ' + esc(r.t) + "</span><b>" + esc(r.txt) + "</b></div>").join("")
+    : '<div class="tl rare"><span>Rare</span><b><i>Nothing unusual yet</i></b></div>';
   store("radarDay", day);
 }
 
@@ -294,16 +300,20 @@ function pos(p, now) {
 }
 
 // ---------- Route and aircraft lookups (adsbdb, cached on the tablet) ----------
-const info = load("radarInfo", {});
+const info = load("radarInfo2", {});
 const pending = {};
+const infoFor = a => info[a.hex + "|" + (a.flight || "").trim()];
+const getJ = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
 function lookup(a) {
   const cs = (a.flight || "").trim(), key = a.hex + "|" + cs;
   if (info[key] || pending[key]) return info[key];
   pending[key] = 1;
-  fetch("https://api.adsbdb.com/v0/aircraft/" + a.hex + (cs ? "?callsign=" + encodeURIComponent(cs) : ""))
-    .then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+  getJ("https://api.adsbdb.com/v0/aircraft/" + a.hex + (cs ? "?callsign=" + encodeURIComponent(cs) : ""))
+    .then(j => (j && j.response && j.response.flightroute) || !cs ? j
+      : getJ("https://api.adsbdb.com/v0/callsign/" + encodeURIComponent(cs)).then(k => ({ response: { aircraft: j && j.response && j.response.aircraft, flightroute: k && k.response && k.response.flightroute } })))
+    .then(j => {
       const res = (j && j.response) || {}, ac = res.aircraft || {}, fr = res.flightroute || {};
-      info[key] = {
+      info[key] = { icao: ac.icao_type || "",
         type: ac.type ? (ac.manufacturer && ac.type.indexOf(ac.manufacturer) !== 0 ? ac.manufacturer + " " : "") + ac.type : "",
         owner: ac.registered_owner || "",
         photo: ac.url_photo_thumbnail || ac.url_photo || "",
@@ -312,7 +322,7 @@ function lookup(a) {
         to: fr.destination ? fr.destination.municipality || fr.destination.name : ""
       };
       const keys = Object.keys(info); if (keys.length > 400) keys.slice(0, 100).forEach(k => delete info[k]);
-      store("radarInfo", info);
+      store("radarInfo2", info);
       lastPanel = "";
     });
   return null;
@@ -334,15 +344,15 @@ function drawPanel(now) {
   if (key === lastPanel) return; lastPanel = key;
   const cs = (a.flight || "").trim() || a.r || a.hex.toUpperCase();
   const who = inf.airline || inf.owner || a.ownOp || "";
-  const route = inf.from && inf.to ? esc(inf.from) + " <i>&rarr;</i> " + esc(inf.to) : "Route not known";
-  const type = inf.type || a.desc || RARE[a.t] || TYPES[a.t] || a.t || "Aircraft type not known";
+  const route = inf.from && inf.to ? esc(inf.from) + " <i>&rarr;</i> " + esc(inf.to) : (lookup(a) === null && !info[a.hex + "|" + (a.flight || "").trim()] ? "Looking up route…" : "Route not listed");
+  const tc = typeOf(a), type = inf.type || a.desc || RARE[tc] || TYPES[tc] || tc || "";
   const alt = typeof a.alt_baro === "number" ? fmt(a.alt_baro) : "–";
   const climb = a.baro_rate > 300 ? " · climbing" : a.baro_rate < -300 ? " · descending" : "";
   const look = d < 0.5 ? "Right overhead!" : "Look " + dirOf(Math.atan2(x, y) * 180 / Math.PI);
   const pic = inf.photo ? '<div class="pic" style="background-image:url(\'' + esc(inf.photo) + '\')"></div>'
-    : '<div class="pic"><svg viewBox="0 0 400 96"><path d="M40 52 Q44 40 70 38 L330 36 Q362 36 372 46 Q366 56 330 58 L70 60 Q46 60 40 52Z" fill="#dfe6e4"/><path d="M70 38 L52 8 L76 8 L112 38Z" fill="#c9d2d0"/><path d="M170 56 L235 84 L262 84 L215 56Z" fill="#b9c3c1"/></svg></div>';
+    : '';  // no photo: show nothing rather than a generic drawing
   $("nowLbl").textContent = performance.now() < manualUntil ? "The plane you picked" : "Nearest to you now";
-  $("nowBody").innerHTML = '<div class="air">' + esc(who ? who + " · " + cs : cs) + '</div><div class="route">' + route + '</div><div class="type">' + esc(type) + "</div>" + pic +
+  $("nowBody").innerHTML = '<div class="air">' + esc(who ? who + " · " + cs : cs) + '</div><div class="route">' + route + '</div><div class="type">' + esc(type || "\u00a0") + "</div>" + pic +
     '<div class="nums"><div><b>' + alt + '</b><span>height, feet</span></div><div><b>' + fmt((a.gs || 0) * KT2MPH) + '</b><span>speed, mph</span></div><div><b>' + d.toFixed(1) + '</b><span>miles away</span></div></div>' +
     '<div class="where">' + look + climb + "</div>";
 }
@@ -433,8 +443,6 @@ function tick() {
   const n = new Date(); $("clk").textContent = hhmm(n);
   $("dt").innerHTML = n.toLocaleDateString("en-GB", { weekday: "long" }) + "<br>" + n.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
   document.body.classList.toggle("night", !/day/.test(location.search) && (n.getHours() >= 22 || n.getHours() < 7));
-  const doy = Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
-  $("fact").textContent = FACTS[doy % FACTS.length];
 }
 async function weather() {
   try {
@@ -492,11 +500,18 @@ async function find() {
     [...$("hits").children].forEach(b => b.onclick = () => useSpot(hits[Number(b.dataset.i)]));
   } catch (e) { $("msg").textContent = "No connection. Check the Wi-Fi and try again."; }
 }
-$("tag").addEventListener("click", openSet);
+$("loc").addEventListener("click", openSet);
 $("find").addEventListener("click", find);
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") find(); });
 $("close").addEventListener("click", () => setEl.classList.remove("on"));
 $("ranges").addEventListener("click", e => { const r = Number(e.target.dataset && e.target.dataset.r); if (!r) return; RANGE = r; try { localStorage.setItem("radarRange", r); } catch (x) {} showPlace(); markRange(); poll(); });
+
+// Look up every aircraft in range in turn (type, route, operator), nearest first
+setInterval(() => {
+  const next = planes.filter(p => Math.hypot(p.x, p.y) <= RANGE + 5 && !infoFor(p.a) && !pending[p.a.hex + "|" + (p.a.flight || "").trim()])
+    .sort((m, n) => Math.hypot(m.x, m.y) - Math.hypot(n.x, n.y))[0];
+  if (next) lookup(next.a);
+}, 1500);
 
 addEventListener("resize", fit); addEventListener("orientationchange", () => setTimeout(fit, 300)); fit(); tick(); drawToday(); weather(); poll(); checkVersion();
 setInterval(tick, 10000); setInterval(poll, POLL_MS); setInterval(weather, 15 * 60000); setInterval(checkVersion, 15 * 60000);
