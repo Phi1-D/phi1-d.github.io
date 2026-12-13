@@ -32,7 +32,7 @@ body.night .stage{filter:brightness(.45)}
 .lbl{font-size:19px;color:var(--mute);margin:0 0 2px}
 .nowhd{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .nowhd .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.back{font:inherit;font-size:16px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:2px 12px;display:none;cursor:pointer}
+.back{font:inherit;font-size:16px;font-weight:700;color:var(--ph);background:transparent;border:1.5px solid var(--ph);border-radius:999px;padding:2px 12px;display:none;cursor:pointer}
 .back.on{display:block}
 .air{font-size:23px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route{font-size:34px;font-weight:700;line-height:1.15;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -44,7 +44,10 @@ body.night .stage{filter:brightness(.45)}
 .nums div{background:#0f1d1f;border-radius:14px;padding:4px 12px}
 .nums b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
 .nums span{font-size:17px;color:var(--mute)}
-.where{font-size:24px;margin-top:4px;font-weight:700}
+.where{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;margin-top:6px;white-space:nowrap}
+.where small{flex-basis:100%;font-size:18px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.where b{font-size:26px;color:var(--ph);flex:none}
+.where i{font-style:normal;font-size:19px;color:var(--mute);flex:none}
 .empty{font-size:24px;color:var(--mute);padding:40px 0;text-align:center}
 .special{background:linear-gradient(90deg,#4a2219,#33201b);border-color:#8a4230;display:flex;gap:14px;align-items:center;padding:10px 18px}
 .special.off{background:var(--panel);border-color:var(--line)}
@@ -63,6 +66,17 @@ body.night .stage{filter:brightness(.45)}
 .tl b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .tl b i{font-style:normal;font-weight:400;color:var(--mute)}
 .tl.rare span{color:#ffb39f}
+.tl.rare{cursor:pointer}
+.tl.rare b{flex:1}
+.tl em{font-style:normal;font-size:18px;font-weight:700;color:var(--ph);flex:none;white-space:nowrap}
+#rareList .rc{display:flex;gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.rp{flex:none;width:220px;height:140px;border-radius:12px;background:#081113 center/cover no-repeat}
+.rt{flex:1}
+.rw{margin:0;font-size:17px;color:#ffb39f}
+.rt h3{margin:2px 0 6px;font-size:26px}
+.rt dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:0;font-size:19px}
+.rt dt{color:var(--mute)}
+.rt dd{margin:0}
 /* Portrait: radar on top, details below, footer at the bottom */
 body.portrait .stage{width:800px;height:1332px;grid-template-columns:1fr 1fr}
 body.portrait .scope{grid-column:1/-1}
@@ -96,26 +110,31 @@ body.portrait .nums b{font-size:30px}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding:0 6px}
 .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
 .brand b{font-size:32px;letter-spacing:.3px;color:var(--ph);line-height:1}
-.locb{font:inherit;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;color:var(--ink);cursor:pointer;font-size:21px;white-space:nowrap}
-.locb em{font-style:normal;font-size:16px;font-weight:700;color:#06140e;background:var(--ph);border-radius:999px;padding:3px 12px}
+.locb{font:inherit;position:absolute;left:18px;top:14px;z-index:2;display:flex;align-items:center;gap:9px;background:rgba(0,0,0,.55);border:0;border-radius:12px;padding:6px 14px;color:var(--ink);cursor:pointer;font-size:20px;white-space:nowrap;max-width:440px}
+.locb span{overflow:hidden;text-overflow:ellipsis}
+.locb u{text-decoration:none;color:var(--ph);font-weight:700;border-bottom:2px solid var(--ph);flex:none}
 .wx{display:flex;align-items:center;gap:10px;line-height:1.15}
 .wx b{font-size:34px}
 .wx span{font-size:17px;color:var(--mute);max-width:240px}
 .clk{display:flex;align-items:center;gap:12px;padding-left:20px;border-left:1px solid var(--line)}
 .clock{font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .date{font-size:17px;color:var(--mute);line-height:1.2}
-body.portrait .stage{grid-template-rows:112px 680px minmax(0,1fr)}
-body.portrait .top{flex-wrap:wrap;row-gap:8px;align-content:center}
-body.portrait .brand{flex-basis:50%}
-body.portrait .locb{order:3;margin-right:auto}
-body.portrait .wx{order:4}
+body.portrait .stage{grid-template-rows:64px 720px minmax(0,1fr)}
+body.portrait .top{gap:14px;padding:0 2px}
+body.portrait .brand{gap:8px}
+body.portrait .brand svg{width:34px;height:34px}
+body.portrait .brand b{font-size:25px}
+body.portrait .wx b{font-size:28px}
+body.portrait .wx span{font-size:14px;max-width:210px}
+body.portrait .clk{padding-left:14px;gap:8px}
+body.portrait .clock{font-size:38px}
+body.portrait .date{font-size:14px}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
   <header class="top">
     <div class="brand"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#2f8f5a" stroke-width="3"/><circle cx="32" cy="32" r="17" fill="none" stroke="#2f8f5a" stroke-width="3"/><path d="M32 32 L54 14" stroke="#86ffb0" stroke-width="4" stroke-linecap="round"/><circle cx="43" cy="42" r="4" fill="#ff7a59"/><circle cx="20" cy="24" r="3.5" fill="#86ffb0"/></svg><b>Daley Skywatcher</b></div>
-    <button class="locb" id="loc" aria-label="Change location"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 21s7-7.2 7-12.2A7 7 0 0 0 2 8.8C2 13.8 9 21 9 21z" fill="none" stroke="#c6d6d1" stroke-width="2"/><circle cx="9" cy="9" r="2.6" fill="#c6d6d1"/></svg><span id="place">home</span><em>Change</em></button>
     <div class="wx"><b id="wxT">&ndash;</b><span id="wxD">Weather loading</span></div>
     <div class="clk"><div class="clock" id="clk">--:--</div><div class="date" id="dt"></div></div>
   </header>
@@ -123,6 +142,7 @@ body.portrait .wx{order:4}
     <div id="map"></div>
     <canvas id="cv"></canvas>
     <div class="attr" id="attr"></div>
+    <button class="locb" id="loc" aria-label="Change location"><svg width="16" height="20" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 21s7-7.2 7-12.2A7 7 0 0 0 2 8.8C2 13.8 9 21 9 21z" fill="none" stroke="#ffffff" stroke-width="2"/><circle cx="9" cy="9" r="2.6" fill="#ffffff"/></svg><span id="place">home</span><u>Change</u></button>
     <div class="rng"><span id="rngTxt">Rings every 5 miles</span><br>Tap a plane for details</div>
     <div class="signal" id="signal">Tuning in&hellip;</div>
   </section>
@@ -137,6 +157,11 @@ body.portrait .wx{order:4}
       <div id="rare"></div>
     </div>
   </aside>
+  <div class="set" id="rareSet"><div class="box">
+    <div class="bhd"><h2>Today's special visitors</h2><button id="rareClose" class="go">Done</button></div>
+    <p class="note">Rare, military and unusual aircraft seen today, newest first. The list clears at midnight.</p>
+    <div id="rareList"></div>
+  </div></div>
   <div class="set" id="set"><div class="box">
     <div class="bhd"><h2>Radar settings</h2><button id="close" class="go">Done</button></div>
     <p class="sec">Centre on a place</p>
@@ -211,6 +236,8 @@ const TYPES = {A319:"Airbus A319",A320:"Airbus A320",A20N:"Airbus A320neo",A321:
   CRJ9:"Bombardier CRJ900",BCS1:"Airbus A220-100",BCS3:"Airbus A220-300",C172:"Cessna 172",C152:"Cessna 152",PA28:"Piper Cherokee",DA40:"Diamond DA40",SR22:"Cirrus SR22",
   EC35:"Airbus H135 helicopter",EC45:"Airbus H145 helicopter",A169:"AW169 helicopter",A189:"AW189 helicopter",A139:"AW139 helicopter",R44:"Robinson R44 helicopter",GLF6:"Gulfstream G650 business jet",
   C68A:"Cessna Citation Latitude",PC12:"Pilatus PC-12",BE20:"Beechcraft King Air"};
+const HELI = /^(EC\d\d|H1[3-7]\d|H160|AS\d\d|AS3B|A1[0-9]9|A10\d|R22|R44|R66|B06|B47G|B4\d\d|S76|S92|H47|H60|H64|MRLN|PUMA|LYNX|NH90|EH10|GAZL|WILD|AH64|UH1|B212|B412|B429|B505|EXPL|CABR|G2CA|MI8|KA32)$/;
+function isHeli(a) { const inf = infoFor(a) || {}; const t = typeOf(a); return a.category === "A7" || HELI.test(t) || /helicop/i.test((inf.type || "") + " " + (TYPES[t] || "")); }
 function typeOf(a) { const inf = infoFor(a); return a.t || (inf && inf.icao) || ""; }
 function isMil(a) { const inf = infoFor(a); return (a.dbFlags & 1) || (inf && /air force|navy|army|ministry of defence|military|luftwaffe|marine corps/i.test(inf.owner || "")); }
 function specialReason(a) {
@@ -284,7 +311,7 @@ function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); retur
 let day = load("radarDay", null);
 function freshDay() { return { key: todayKey(), seen: {}, high: 0, highWho: "", low: 0, lowWho: "", rare: [] }; }
 if (!day || day.key !== todayKey()) day = freshDay();
-function logPlane(a, name) {
+function logPlane(a, p) {
   if (day.key !== todayKey()) day = freshDay();
   day.seen[a.hex] = 1;
   const alt = typeof a.alt_baro === "number" ? a.alt_baro : 0;
@@ -292,17 +319,45 @@ function logPlane(a, name) {
   if (alt > day.high) { day.high = alt; day.highWho = who; }
   if (alt > 0 && (!day.low || alt < day.low)) { day.low = alt; day.lowWho = who; }
   const why = specialReason(a);
-  if (why && !day.rare.some(r => r.hex === a.hex)) {
-    day.rare.unshift({ hex: a.hex, t: hhmm(new Date()), txt: why + ((a.flight || "").trim() ? " · " + a.flight.trim() : "") });
-    day.rare = day.rare.slice(0, 2);
+  if (why) {
+    let r = day.rare.find(r => r.hex === a.hex);
+    const cs = (a.flight || "").trim();
+    if (!r) { r = { hex: a.hex, t: hhmm(new Date()), txt: why + (cs ? " · " + cs : "") }; day.rare.unshift(r); day.rare = day.rare.slice(0, 30); }
+    // Keep adding detail while it's in view: what it is, who flies it, closest approach
+    const inf = infoFor(a) || {}, leg = routeLeg(a, inf), d = p ? Math.hypot(p.x, p.y) : null;
+    r.why = why; r.cs = cs || r.cs || ""; r.last = hhmm(new Date());
+    r.type = inf.type || r.type || TYPES[typeOf(a)] || typeOf(a) || "";
+    r.who = inf.airline || inf.owner || r.who || "";
+    if (leg) r.route = leg[0] + " → " + leg[1];
+    if (inf.photo) r.photo = inf.photo;
+    if (d != null && (r.near == null || d < r.near)) { r.near = Math.round(d * 10) / 10; r.dir = dirOf(Math.atan2(p.x, p.y) * 180 / Math.PI); r.nearAlt = alt || r.nearAlt; }
+    if (alt > 0 && (!r.low || alt < r.low)) r.low = alt;
+    if (!r.place) r.place = spot.name || "";
   }
+}
+const rareEl = document.getElementById("rareSet");
+function drawRareList() {
+  $("rareList").innerHTML = day.rare.length ? day.rare.map(r => {
+    const when = r.last && r.last !== r.t ? r.t + "–" + r.last : r.t;
+    const facts = [
+      r.cs ? ["Flight", r.cs] : null, r.who ? ["Operator", r.who] : null, r.type ? ["Aircraft", r.type] : null,
+      r.route ? ["Route", r.route] : null,
+      r.near != null ? ["Closest", r.near.toFixed(1) + " miles " + (r.dir || "") + (r.nearAlt ? " at " + fmt(r.nearAlt) + " ft" : "")] : null,
+      r.low ? ["Lowest", fmt(r.low) + " ft"] : null, r.place ? ["Seen from", r.place] : null
+    ].filter(Boolean);
+    return '<div class="rc">' + (r.photo ? '<div class="rp" style="background-image:url(\'' + esc(r.photo) + '\')"></div>' : "") +
+      '<div class="rt"><p class="rw">' + esc(when) + '</p><h3>' + esc(r.why || r.txt) + '</h3><dl>' +
+      facts.map(f => "<dt>" + f[0] + "</dt><dd>" + esc(f[1]) + "</dd>").join("") + "</dl></div></div>";
+  }).join("") : '<p class="note">Nothing unusual yet today.</p>';
 }
 function drawToday() {
   $("tCount").textContent = Object.keys(day.seen).length;
   $("tHigh").innerHTML = day.high ? fmt(day.high) + " ft <i>" + esc(day.highWho) + "</i>" : "–";
   $("tLow").innerHTML = day.low ? fmt(day.low) + " ft <i>" + esc(day.lowWho) + "</i>" : "–";
-  $("rare").innerHTML = day.rare.length ? day.rare.map(r => '<div class="tl rare"><span>Rare ' + esc(r.t) + "</span><b>" + esc(r.txt) + "</b></div>").join("")
+  $("rare").innerHTML = day.rare.length ? day.rare.slice(0, 2).map((r, i) => '<div class="tl rare"><span>Rare ' + esc(r.t) + "</span><b>" + esc(r.why ? r.why + (r.cs ? " · " + r.cs : "") : r.txt) + "</b>" +
+      (i ? "" : '<em>' + (day.rare.length > 1 ? "All " + day.rare.length : "More") + " &rsaquo;</em>") + "</div>").join("")
     : '<div class="tl rare"><span>Rare</span><b><i>Nothing unusual yet</i></b></div>';
+  if (rareEl.classList.contains("on")) drawRareList();
   store("radarDay", day);
 }
 
@@ -318,7 +373,7 @@ async function poll() {
       const [x, y] = toMiles(a.lat, a.lon);
       return { a, x, y, t0: now, prev: planes.find(p => p.a.hex === a.hex) };
     });
-    planes.forEach(p => logPlane(p.a));
+    planes.forEach(p => logPlane(p.a, p));
     drawToday();
     lastOk = Date.now();
     $("signal").textContent = planes.filter(p => Math.hypot(p.x, p.y) <= RANGE).length + " aircraft in range · live";
@@ -403,15 +458,16 @@ function drawPanel(now) {
   const tc = typeOf(a), type = inf.type || a.desc || RARE[tc] || TYPES[tc] || tc || "";
   const altN = typeof a.alt_baro === "number" ? a.alt_baro : typeof a.alt_geom === "number" ? a.alt_geom : null;
   const alt = altN == null ? "–" : fmt(altN);
-  const climb = a.baro_rate > 300 ? " · climbing" : a.baro_rate < -300 ? " · descending" : "";
-  const look = d < 0.5 ? "Right overhead!" : "Look " + dirOf(Math.atan2(x, y) * 180 / Math.PI);
+  const climb = a.baro_rate > 300 ? "· climbing" : a.baro_rate < -300 ? "· descending" : "";
+  const dir = dirOf(Math.atan2(x, y) * 180 / Math.PI);
+  const look = d < 0.5 ? "<b>Right overhead!</b>" : "<small>Where to look from " + esc(spot.name || "here") + "</small><b>" + esc(dir.charAt(0).toUpperCase() + dir.slice(1)) + "</b>";
   const pic = inf.photo ? '<div class="pic" style="background-image:url(\'' + esc(inf.photo) + '\')"></div>'
     : '';  // no photo: show nothing rather than a generic drawing
   const picked = performance.now() < manualUntil;
   $("nowLbl").textContent = picked ? "The plane you picked" : "Nearest to " + (spot.name || "you") + " now"; $("back").classList.toggle("on", picked);
   $("nowBody").innerHTML = '<div class="air">' + esc(who ? who + " · " + cs : cs) + '</div><div class="route">' + route + '</div><div class="type">' + esc(type || "\u00a0") + "</div>" + pic +
     '<div class="nums"><div><b>' + alt + '</b><span>height, feet</span></div><div><b>' + fmt((a.gs || 0) * KT2MPH) + '</b><span>speed, mph</span></div><div><b>' + d.toFixed(1) + '</b><span>miles away</span></div></div>' +
-    '<div class="where">' + look + climb + "</div>";
+    '<div class="where">' + look + (climb ? "<i>" + climb + "</i>" : "") + "</div>";
   const rt = document.querySelector("#nowBody .route");
   if (rt) { let fs = document.body.classList.contains("portrait") ? 28 : 34; rt.style.fontSize = fs + "px"; while (rt.scrollWidth > rt.clientWidth + 1 && fs > 20) { fs -= 2; rt.style.fontSize = fs + "px"; } }
 }
@@ -498,9 +554,17 @@ function frame(now) {
     const sp = !!specialReason(p.a), col = sp ? "255,122,89" : "125,255,168", h = (p.a.track || 0) * Math.PI / 180;
     const [tx, ty] = px(mx - Math.sin(h) * 1.5, my - Math.cos(h) * 1.5);
     ctx.strokeStyle = "rgba(" + col + ",.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
-    ctx.save(); ctx.translate(x, y); ctx.rotate(h); ctx.scale(1.25, 1.25); ctx.fillStyle = "rgba(" + col + "," + Math.max(.8, p.lit) + ")"; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.lineWidth = 1.5; ctx.beginPath();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(h); ctx.scale(1.25, 1.25); ctx.fillStyle = "rgba(" + col + "," + Math.max(.8, p.lit) + ")"; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.lineWidth = 1.5;
+    if (isHeli(p.a)) {  // helicopter: rotor disc, body, tail boom and tail rotor
+      ctx.beginPath(); ctx.arc(0, -2, 11.5, 0, Math.PI * 2); ctx.fillStyle = "rgba(" + col + ",.22)"; ctx.fill(); ctx.strokeStyle = "rgba(" + col + ",.95)"; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = "rgba(" + col + "," + Math.max(.8, p.lit) + ")"; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(0, -2, 4.2, 7, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
+      ctx.fillRect(-1.2, 4, 2.4, 10); ctx.fillRect(-4.5, 12.5, 9, 2.4);
+      ctx.strokeStyle = "rgba(" + col + ",1)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-9.5, -9.5); ctx.lineTo(9.5, 5.5); ctx.moveTo(9.5, -9.5); ctx.lineTo(-9.5, 5.5); ctx.stroke();
+      ctx.restore();
+    } else { ctx.beginPath();
     [[0,-12],[2.4,-3],[11,2],[11,5],[2.4,2.2],[1.8,8],[5,11],[5,12.5],[0,11.5],[-5,12.5],[-5,11],[-1.8,8],[-2.4,2.2],[-11,5],[-11,2],[-2.4,-3]].forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b));
-    ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+    ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
     if (p.a.hex === featured) { ctx.strokeStyle = "#ffd27a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 19, 0, Math.PI * 2); ctx.stroke(); }
     if (!labelled.has(p.a.hex) && p.a.hex !== featured && !sp) return;
     // Label: try a few spots around the plane so labels don't sit on top of each other
@@ -605,6 +669,8 @@ $("back").addEventListener("click", e => { e.stopPropagation(); backToNearest();
 $("find").addEventListener("click", find);
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") find(); });
 $("close").addEventListener("click", () => setEl.classList.remove("on"));
+$("rare").addEventListener("click", () => { if (!day.rare.length) return; drawRareList(); rareEl.classList.add("on"); });
+$("rareClose").addEventListener("click", () => rareEl.classList.remove("on"));
 function setRange(r) { RANGE = Math.max(2, Math.min(55, Math.round(r))); try { localStorage.setItem("radarRange", RANGE); } catch (x) {} showPlace(); markRange(); pickAirports(); drawMap(); poll(); }
 $("ranges").addEventListener("click", e => { const r = Number(e.target.dataset && e.target.dataset.r); if (r) setRange(r); });
 $("rcust").addEventListener("change", e => { const r = Number(e.target.value); if (r) setRange(r); });
