@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Dad's Radar</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0b1416">
+<meta name="mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1416;--panel:#13201f;--line:#1f3331;--ph:#7dffa8;--ink:#f3f1ea;--mute:#9fb3ad;--hot:#ff7a59}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#050a0b;overflow:hidden;-webkit-user-select:none;user-select:none}
+body{color:var(--ink);font:18px/1.35 "Atkinson Hyperlegible",Roboto,sans-serif}
+.stage{position:absolute;left:0;top:0;width:1332px;height:800px;transform-origin:0 0;background:var(--bg);display:grid;grid-template-columns:800px 1fr;grid-template-rows:minmax(0,1fr) 100px;gap:14px;padding:16px;transition:filter 2s}
+body.night .stage{filter:brightness(.45)}
+.scope{background:radial-gradient(circle at 50% 50%,#0f2420 0,#0a1715 70%);border:1px solid var(--line);border-radius:22px;position:relative;overflow:hidden}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;left:20px;top:14px;font-size:24px;font-weight:700;color:var(--ph)}
+.tag small{display:block;font-size:16px;font-weight:400;color:var(--mute)}
+.rng{position:absolute;right:20px;top:16px;font-size:16px;color:var(--mute);text-align:right}
+.signal{position:absolute;left:20px;bottom:14px;font-size:15px;color:var(--mute);background:rgba(0,0,0,.4);padding:5px 12px;border-radius:999px}
+.signal.bad{color:#ffb39f}
+.side{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px 20px;overflow:hidden}
+.lbl{font-size:16px;color:var(--mute);margin:0 0 4px}
+.air{font-size:21px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route{font-size:30px;font-weight:700;line-height:1.1;margin:4px 0}
+.route i{font-style:normal;color:var(--ph)}
+.type{font-size:23px}
+.pic{height:78px;margin:8px 0;border-radius:12px;background:#0e1918 center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.pic svg{width:80%;height:80%}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nums div{background:#0e1918;border-radius:14px;padding:8px 12px}
+.nums b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums span{font-size:15px;color:var(--mute)}
+.where{font-size:20px;margin-top:6px}
+.empty{font-size:24px;color:var(--mute);padding:40px 0;text-align:center}
+.special{background:linear-gradient(90deg,#3a1d16,#2a1a17);border-color:#6b3326;display:flex;gap:14px;align-items:center}
+.special.off{background:var(--panel);border-color:var(--line)}
+.special .dot{width:18px;height:18px;border-radius:50%;background:var(--hot);animation:ping 1.8s infinite;flex:none}
+.special.off .dot{background:#3b4a48;animation:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,122,89,.7)}70%{box-shadow:0 0 0 14px rgba(255,122,89,0)}100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}}
+.special b{color:#ffb39f;font-size:21px;display:block}
+.special.off b{color:var(--mute)}
+.special span{font-size:18px}
+.today{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;align-content:start}
+.today .lbl{grid-column:1/-1;margin:0}
+.today div b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.today div span{font-size:16px;color:var(--mute)}
+.today .rare{margin-top:4px;color:#ffb39f}
+.rlist{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rlist li{font-size:17px;display:flex;gap:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rlist b{color:#ffb39f;font-variant-numeric:tabular-nums;flex:none}
+.foot{grid-column:1/-1;display:grid;grid-template-columns:auto auto 1fr;gap:14px}
+.foot .card{display:flex;align-items:center;gap:16px;padding:10px 22px}
+.clock{font-size:56px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.date{font-size:20px;color:var(--mute);line-height:1.2}
+.wx b{font-size:34px}
+.wx span{font-size:17px;color:var(--mute);line-height:1.25}
+.fact p{margin:0;font-size:20px;line-height:1.3}
+.fact .lbl{margin:0 0 2px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <section class="scope">
+    <canvas id="cv"></canvas>
+    <div class="tag">Dad's Radar<small id="place">Centred on home</small></div>
+    <div class="rng">Rings every 5 miles<br>Tap a plane for details</div>
+    <div class="signal" id="signal">Tuning in&hellip;</div>
+  </section>
+  <aside class="side">
+    <div class="card" id="now"><p class="lbl" id="nowLbl">Nearest to you now</p><div id="nowBody"><div class="empty">Waiting for the first plane&hellip;</div></div></div>
+    <div class="card special off" id="sp"><div class="dot"></div><div><b id="spHead">No special visitors right now</b><span id="spTxt">Rare and military aircraft will appear here</span></div></div>
+    <div class="card today">
+      <p class="lbl">Today so far</p>
+      <div><b id="tCount">0</b><span>planes seen</span></div>
+      <div><b id="tHigh">&ndash;</b><span id="tHighWho">highest</span></div>
+      <p class="lbl rare">Rare and unusual today</p>
+      <ul class="rlist" id="rare"><li style="color:var(--mute)">Nothing unusual yet</li></ul>
+    </div>
+  </aside>
+  <footer class="foot">
+    <div class="card"><div class="clock" id="clk">--:--</div><div class="date" id="dt"></div></div>
+    <div class="card wx"><b id="wxT">&ndash;</b><span id="wxD">Weather loading</span></div>
+    <div class="card fact"><div><p class="lbl">Did you know?</p><p id="fact"></p></div></div>
+  </footer>
+</div>
+
+<script>
+{
+// ---------- Settings ----------
+const RELAY = "https://dads-radar.daleyphilip.workers.dev/";
+const PLACES = {  // add "#coventry" to the address to test from Coventry
+  home: { lat: 50.86, lon: -1.40, name: "Hythe" },
+  coventry: { lat: 52.41, lon: -1.47, name: "Coventry (test)" }
+};
+const RANGE = 20;            // miles to the outer ring
+const POLL_MS = 8000;        // how often to ask for aircraft
+const KT2MPH = 1.15078, MI_PER_DEG = 69.05;
+
+let spot = PLACES.home;
+try {
+  const h = location.hash.slice(1).toLowerCase();
+  if (PLACES[h]) localStorage.setItem("radarPlace", h);
+  const saved = localStorage.getItem("radarPlace");
+  if (saved && PLACES[saved]) spot = PLACES[saved];
+} catch (e) {}
+document.getElementById("place").textContent = "Centred on home · " + spot.name;
+const COSL = Math.cos(spot.lat * Math.PI / 180);
+const toMiles = (lat, lon) => [(lon - spot.lon) * COSL * MI_PER_DEG, (lat - spot.lat) * MI_PER_DEG];
+
+// Map features (lat, lon), drawn when within range
+const HY = [50.86, -1.40], hyCos = Math.cos(HY[0] * Math.PI / 180);
+const fromHythe = pts => pts.map(([x, y]) => [HY[0] + y / MI_PER_DEG, HY[1] + x / (MI_PER_DEG * hyCos)]);
+const COAST = fromHythe([[-26,-9.5],[-14,-8.6],[-6.2,-6.9],[0,-5],[4,-2.8],[2.2,-0.3],[-0.4,2.8],[-1.6,4.4],[0.6,4.6],[3,0.8],[6,-1.6],[10,-2.6],[15,-3.4],[26,-2.2]]);
+const IOW = fromHythe([[-8.4,-13.8],[-6,-12.1],[-1,-9.5],[4.4,-6.9],[8,-8.3],[11,-9.6],[14,-11.7],[12,-15],[4.4,-19.7],[-2,-16.8]]);
+const AIRPORTS = [["Southampton",50.950,-1.357],["Bournemouth",50.780,-1.842],["Solent",50.815,-1.207],["Birmingham",52.453,-1.748],["Coventry",52.370,-1.480]];
+
+// ---------- What counts as rare or unusual ----------
+const RARE = {A388:"Airbus A380 superjumbo",B741:"Boeing 747 jumbo",B742:"Boeing 747 jumbo",B744:"Boeing 747 jumbo",B748:"Boeing 747-8 jumbo",B74S:"Boeing 747SP",
+  A124:"Antonov An-124 giant freighter",A225:"Antonov An-225",C17:"C-17 Globemaster",A400:"A400M Atlas",C130:"C-130 Hercules",C30J:"C-130J Hercules",
+  K35R:"KC-135 tanker",E3TF:"E-3 Sentry AWACS",E3CF:"E-3 Sentry AWACS",P8:"P-8 Poseidon",RC35:"RC-135 Rivet Joint",EUFI:"Eurofighter Typhoon",F35:"F-35 Lightning",
+  HAWK:"BAE Hawk (Red Arrows type)",SPIT:"Supermarine Spitfire",HURI:"Hawker Hurricane",LANC:"Avro Lancaster",DC3:"Douglas Dakota",B17:"B-17 Flying Fortress",
+  CAT:"Catalina flying boat",BLCF:"Boeing Dreamlifter",A3ST:"Airbus Beluga",A337:"Airbus BelugaXL",B52:"B-52 bomber",U2:"U-2 spy plane",V22:"V-22 Osprey",
+  H47:"Chinook helicopter",CONC:"Concorde",VC10:"Vickers VC10",B762:"Boeing 767",A345:"Airbus A340-500",A346:"Airbus A340-600",MRF1:"Mirage",GLID:"Glider",BALL:"Hot-air balloon"};
+const TYPES = {A319:"Airbus A319",A320:"Airbus A320",A20N:"Airbus A320neo",A321:"Airbus A321",A21N:"Airbus A321neo",A332:"Airbus A330-200",A333:"Airbus A330-300",A339:"Airbus A330-900neo",
+  A359:"Airbus A350-900",A35K:"Airbus A350-1000",B737:"Boeing 737-700",B738:"Boeing 737-800",B38M:"Boeing 737 MAX 8",B39M:"Boeing 737 MAX 9",B752:"Boeing 757",B763:"Boeing 767",B772:"Boeing 777",
+  B77W:"Boeing 777-300ER",B77L:"Boeing 777 freighter",B788:"Boeing 787-8 Dreamliner",B789:"Boeing 787-9 Dreamliner",B78X:"Boeing 787-10 Dreamliner",AT72:"ATR 72 turboprop",AT76:"ATR 72-600 turboprop",
+  AT45:"ATR 42 turboprop",DH8D:"Dash 8 Q400 turboprop",E145:"Embraer 145 jet",E170:"Embraer 170",E75L:"Embraer 175",E190:"Embraer 190",E195:"Embraer 195",E290:"Embraer E190-E2",E295:"Embraer E195-E2",
+  CRJ9:"Bombardier CRJ900",BCS1:"Airbus A220-100",BCS3:"Airbus A220-300",C172:"Cessna 172",C152:"Cessna 152",PA28:"Piper Cherokee",DA40:"Diamond DA40",SR22:"Cirrus SR22",
+  EC35:"Airbus H135 helicopter",EC45:"Airbus H145 helicopter",A169:"AW169 helicopter",A189:"AW189 helicopter",A139:"AW139 helicopter",R44:"Robinson R44 helicopter",GLF6:"Gulfstream G650 business jet",
+  C68A:"Cessna Citation Latitude",PC12:"Pilatus PC-12",BE20:"Beechcraft King Air"};
+function specialReason(a) {
+  if (a.emergency && a.emergency !== "none") return "Emergency declared";
+  if (a.squawk === "7700") return "Emergency squawk 7700";
+  if (a.t && RARE[a.t]) return RARE[a.t];
+  if (a.dbFlags & 1) return "Military " + (TYPES[a.t] || a.t || "aircraft");
+  if (a.category === "A7") return TYPES[a.t] || ("Helicopter" + (a.t ? " (" + a.t + ")" : ""));
+  if (a.category === "B1") return "Glider";
+  if (a.category === "B2") return "Balloon or airship";
+  if (a.dbFlags & 2) return "Unusual aircraft" + (a.t ? " (" + a.t + ")" : "");
+  return "";
+}
+
+const FACTS = [
+  "The Spitfire was designed in Southampton and first flew from Eastleigh, now Southampton Airport, in March 1936.",
+  "R.J. Mitchell, who designed the Spitfire, also designed the Supermarine S.6B that won the Schneider Trophy outright for Britain in 1931.",
+  "The 1929 and 1931 Schneider Trophy air races were flown over the Solent, with the RAF team based at Calshot.",
+  "In the late 1930s, Imperial Airways' great Empire flying boats were based at Hythe on Southampton Water.",
+  "BOAC flying boats carried passengers from Southampton to Africa and beyond until 1950.",
+  "Saunders-Roe built the giant Princess flying boat at Cowes; it first flew in 1952.",
+  "The first hovercraft, the SR.N1, was built on the Isle of Wight and crossed the Channel in 1959.",
+  "Lee-on-Solent was once a Royal Navy air station, HMS Daedalus.",
+  "Bournemouth Airport began life as RAF Hurn in 1941.",
+  "British Airways' radio callsign is Speedbird.",
+  "Concorde cruised at about 1,350 mph, twice the speed of sound.",
+  "Concorde first flew in 1969 and made its last flights in 2003.",
+  "A Boeing 747 is made of around six million parts.",
+  "The Airbus A380 is the largest passenger airliner ever built.",
+  "Aircraft take off and land into the wind whenever they can.",
+  "Most airliners cruise at between 35,000 and 40,000 feet.",
+  "A cruising airliner covers about eight miles every minute.",
+  "Contrails form when hot, moist engine exhaust freezes into ice crystals.",
+  "Squawk code 7700 on a transponder means a general emergency.",
+  "The 'black box' flight recorder is actually painted bright orange.",
+  "The Wright brothers' first powered flight, in 1903, lasted 12 seconds.",
+  "Alcock and Brown made the first non-stop flight across the Atlantic in 1919.",
+  "Amy Johnson flew solo from England to Australia in 1930.",
+  "Frank Whittle invented the jet engine; Britain's first jet, the Gloster E.28/39, flew in 1941.",
+  "The RAF was formed on 1 April 1918, the world's first independent air force.",
+  "The Red Arrows fly BAE Hawk jets.",
+  "The Hurricane shot down more enemy aircraft in the Battle of Britain than the Spitfire.",
+  "The Battle of Britain was fought over the summer and autumn of 1940.",
+  "The SR-71 Blackbird flew at over 2,000 mph, the fastest crewed jet ever.",
+  "The Antonov An-225, the heaviest aircraft ever built, was destroyed in 2022.",
+  "About half of a Boeing 787 Dreamliner, by weight, is made of composite materials.",
+  "Airliner tyres are filled with nitrogen rather than air.",
+  "Jet streams can push eastbound transatlantic flights to ground speeds of over 700 mph.",
+  "Pilots and air traffic controllers around the world talk to each other in English.",
+  "'Mayday' comes from the French 'm'aidez', meaning 'help me'.",
+  "Every British-registered aircraft has a registration starting with G.",
+  "Pilots use the phonetic alphabet, Alpha, Bravo, Charlie, so letters aren't misheard.",
+  "The captain and first officer often eat different meals, in case one makes them ill.",
+  "Twin-engine airliners are built to fly safely for hours on just one engine.",
+  "Southampton Airport's runway is about 1,700 metres long."
+];
+
+// ---------- Helpers ----------
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("en-GB");
+const DIRS = ["north","north-east","east","south-east","south","south-west","west","north-west"];
+const dirOf = deg => DIRS[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+const hhmm = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+
+// ---------- Today's log (kept on the tablet, resets at midnight) ----------
+let day = load("radarDay", null);
+function freshDay() { return { key: todayKey(), seen: {}, high: 0, highWho: "", rare: [] }; }
+if (!day || day.key !== todayKey()) day = freshDay();
+function logPlane(a, name) {
+  if (day.key !== todayKey()) day = freshDay();
+  day.seen[a.hex] = 1;
+  const alt = typeof a.alt_baro === "number" ? a.alt_baro : 0;
+  if (alt > day.high) { day.high = alt; day.highWho = (a.flight || "").trim() || a.t || ""; }
+  const why = specialReason(a);
+  if (why && !day.rare.some(r => r.hex === a.hex)) {
+    day.rare.unshift({ hex: a.hex, t: hhmm(new Date()), txt: why + ((a.flight || "").trim() ? " · " + a.flight.trim() : "") });
+    day.rare = day.rare.slice(0, 2);
+  }
+}
+function drawToday() {
+  $("tCount").textContent = Object.keys(day.seen).length;
+  $("tHigh").textContent = day.high ? fmt(day.high) + " ft" : "–";
+  $("tHighWho").textContent = day.high ? "highest · " + day.highWho : "highest";
+  $("rare").innerHTML = day.rare.length ? day.rare.map(r => "<li><b>" + esc(r.t) + "</b>" + esc(r.txt) + "</li>").join("") : '<li style="color:var(--mute)">Nothing unusual yet</li>';
+  store("radarDay", day);
+}
+
+// ---------- Aircraft data ----------
+let planes = [], lastOk = 0, featured = null, manualUntil = 0;
+async function poll() {
+  try {
+    const r = await fetch(RELAY + "?lat=" + spot.lat + "&lon=" + spot.lon + "&r=30", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const now = performance.now();
+    planes = (j.ac || []).filter(a => typeof a.lat === "number" && a.alt_baro !== "ground").map(a => {
+      const [x, y] = toMiles(a.lat, a.lon);
+      return { a, x, y, t0: now, prev: planes.find(p => p.a.hex === a.hex) };
+    });
+    planes.forEach(p => logPlane(p.a));
+    drawToday();
+    lastOk = Date.now();
+    $("signal").textContent = planes.filter(p => Math.hypot(p.x, p.y) <= RANGE).length + " aircraft in range · live";
+    $("signal").className = "signal";
+  } catch (e) {
+    if (Date.now() - lastOk > 60000) { $("signal").textContent = "Radar signal lost · retrying"; $("signal").className = "signal bad"; }
+  }
+  pickFeatured(); showSpecial();
+}
+// Where a plane is now: its last report moved on by its speed and track
+function pos(p, now) {
+  const a = p.a, dt = (now - p.t0) / 1000 + (a.seen_pos || 0);
+  const mph = (a.gs || 0) * KT2MPH, h = (a.track || 0) * Math.PI / 180;
+  return [p.x + Math.sin(h) * mph / 3600 * Math.min(dt, 60), p.y + Math.cos(h) * mph / 3600 * Math.min(dt, 60)];
+}
+
+// ---------- Route and aircraft lookups (adsbdb, cached on the tablet) ----------
+const info = load("radarInfo", {});
+const pending = {};
+function lookup(a) {
+  const cs = (a.flight || "").trim(), key = a.hex + "|" + cs;
+  if (info[key] || pending[key]) return info[key];
+  pending[key] = 1;
+  fetch("https://api.adsbdb.com/v0/aircraft/" + a.hex + (cs ? "?callsign=" + encodeURIComponent(cs) : ""))
+    .then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+      const res = (j && j.response) || {}, ac = res.aircraft || {}, fr = res.flightroute || {};
+      info[key] = {
+        type: ac.type ? (ac.manufacturer && ac.type.indexOf(ac.manufacturer) !== 0 ? ac.manufacturer + " " : "") + ac.type : "",
+        owner: ac.registered_owner || "",
+        photo: ac.url_photo_thumbnail || ac.url_photo || "",
+        airline: fr.airline ? fr.airline.name : "",
+        from: fr.origin ? fr.origin.municipality || fr.origin.name : "",
+        to: fr.destination ? fr.destination.municipality || fr.destination.name : ""
+      };
+      const keys = Object.keys(info); if (keys.length > 400) keys.slice(0, 100).forEach(k => delete info[k]);
+      store("radarInfo", info);
+      lastPanel = "";
+    });
+  return null;
+}
+
+// ---------- Panels ----------
+function pickFeatured() {
+  if (performance.now() < manualUntil && featured && planes.some(p => p.a.hex === featured)) return;
+  let best = null, bd = 1e9;
+  planes.forEach(p => { const d = Math.hypot(p.x, p.y); if (d < bd) { bd = d; best = p.a.hex; } });
+  if (best !== featured) { featured = best; lastPanel = ""; }
+}
+let lastPanel = "";
+function drawPanel(now) {
+  const p = planes.find(q => q.a.hex === featured);
+  if (!p) { if (lastPanel !== "none") { $("nowBody").innerHTML = '<div class="empty">The sky is quiet right now</div>'; lastPanel = "none"; } return; }
+  const a = p.a, [x, y] = pos(p, now), d = Math.hypot(x, y), inf = lookup(a) || {};
+  const key = a.hex + "|" + d.toFixed(1) + "|" + (inf.type || "") + (inf.from || "");
+  if (key === lastPanel) return; lastPanel = key;
+  const cs = (a.flight || "").trim() || a.r || a.hex.toUpperCase();
+  const who = inf.airline || inf.owner || a.ownOp || "";
+  const route = inf.from && inf.to ? esc(inf.from) + " <i>&rarr;</i> " + esc(inf.to) : "Route not known";
+  const type = inf.type || a.desc || RARE[a.t] || TYPES[a.t] || a.t || "Aircraft type not known";
+  const alt = typeof a.alt_baro === "number" ? fmt(a.alt_baro) : "–";
+  const climb = a.baro_rate > 300 ? " · climbing" : a.baro_rate < -300 ? " · descending" : "";
+  const look = d < 0.5 ? "Right overhead!" : "Look " + dirOf(Math.atan2(x, y) * 180 / Math.PI);
+  const pic = inf.photo ? '<div class="pic" style="background-image:url(\'' + esc(inf.photo) + '\')"></div>'
+    : '<div class="pic"><svg viewBox="0 0 400 96"><path d="M40 52 Q44 40 70 38 L330 36 Q362 36 372 46 Q366 56 330 58 L70 60 Q46 60 40 52Z" fill="#dfe6e4"/><path d="M70 38 L52 8 L76 8 L112 38Z" fill="#c9d2d0"/><path d="M170 56 L235 84 L262 84 L215 56Z" fill="#b9c3c1"/></svg></div>';
+  $("nowLbl").textContent = performance.now() < manualUntil ? "The plane you picked" : "Nearest to you now";
+  $("nowBody").innerHTML = '<div class="air">' + esc(who ? who + " · " + cs : cs) + '</div><div class="route">' + route + '</div><div class="type">' + esc(type) + "</div>" + pic +
+    '<div class="nums"><div><b>' + alt + '</b><span>height, feet</span></div><div><b>' + fmt((a.gs || 0) * KT2MPH) + '</b><span>speed, mph</span></div><div><b>' + d.toFixed(1) + '</b><span>miles away</span></div></div>' +
+    '<div class="where">' + look + climb + "</div>";
+}
+function showSpecial() {
+  const sp = planes.filter(p => specialReason(p.a) && Math.hypot(p.x, p.y) <= RANGE + 5).sort((m, n) => Math.hypot(m.x, m.y) - Math.hypot(n.x, n.y))[0];
+  if (!sp) { $("sp").className = "card special off"; $("spHead").textContent = "No special visitors right now"; $("spTxt").textContent = "Rare and military aircraft will appear here"; return; }
+  const a = sp.a, d = Math.hypot(sp.x, sp.y);
+  $("sp").className = "card special";
+  $("spHead").textContent = "Special visitor · " + specialReason(a);
+  $("spTxt").textContent = ((a.flight || "").trim() || a.r || "") + " · " + d.toFixed(0) + " miles " + dirOf(Math.atan2(sp.x, sp.y) * 180 / Math.PI) + (typeof a.alt_baro === "number" ? " · " + fmt(a.alt_baro) + " ft" : "");
+}
+
+// ---------- Radar drawing ----------
+const stage = $("stage"), cv = $("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, R = 0, cx = 0, cy = 0, sweep = 0, lastT = performance.now();
+function fit() {
+  const s = Math.min(innerWidth / 1332, innerHeight / 800);
+  stage.style.transform = "translate(" + (innerWidth - 1332 * s) / 2 + "px," + (innerHeight - 800 * s) / 2 + "px) scale(" + s + ")";
+  const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  R = Math.min(W, H) / 2 - 36; cx = W / 2; cy = H / 2 + 10;
+}
+const px = (x, y) => [cx + x / RANGE * R, cy - y / RANGE * R];
+function line(pts, close) { ctx.beginPath(); pts.forEach(([la, lo], i) => { const [a, b] = px(...toMiles(la, lo)); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); if (close) ctx.closePath(); }
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  sweep = (sweep + dt * 90) % 360;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R + 20, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = "rgba(125,255,168,.12)"; ctx.strokeStyle = "rgba(125,255,168,.35)"; ctx.lineWidth = 1.5;
+  line(COAST.concat([[COAST[COAST.length - 1][0] + 1, COAST[COAST.length - 1][1]], [COAST[0][0] + 1, COAST[0][1]]]), true); ctx.fill(); line(COAST); ctx.stroke();
+  line(IOW, true); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = "rgba(125,255,168,.28)"; ctx.lineWidth = 1;
+  for (let m = 5; m <= RANGE; m += 5) { ctx.beginPath(); ctx.arc(cx, cy, m / RANGE * R, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(125,255,168,.75)"; ctx.font = '700 20px "Atkinson Hyperlegible",sans-serif';
+  [["N", 0, -R - 18], ["S", 0, R + 18], ["E", R + 18, 0], ["W", -R - 18, 0]].forEach(([t, x, y]) => ctx.fillText(t, cx + x, cy + y));
+  ctx.font = '14px "Atkinson Hyperlegible",sans-serif'; ctx.fillStyle = "rgba(159,179,173,.8)";
+  for (let m = 5; m <= RANGE; m += 5) ctx.fillText(m + " mi", cx + m / RANGE * R * .71 + 16, cy - m / RANGE * R * .71);
+  AIRPORTS.forEach(([n, la, lo]) => { const [mx, my] = toMiles(la, lo); if (Math.hypot(mx, my) > RANGE) return; const [x, y] = px(mx, my);
+    ctx.strokeStyle = "rgba(243,241,234,.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 7, y + 4); ctx.lineTo(x + 7, y - 4); ctx.stroke();
+    ctx.fillStyle = "rgba(243,241,234,.75)"; ctx.textAlign = "left"; ctx.font = '15px "Atkinson Hyperlegible",sans-serif'; ctx.fillText(n, x + 10, y + 1); });
+  ctx.fillStyle = "#ffd27a"; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = "left"; ctx.font = '700 15px "Atkinson Hyperlegible",sans-serif'; ctx.fillText("Home", cx + 10, cy + 15);
+  const ang = (sweep - 90) * Math.PI / 180;
+  if (ctx.createConicGradient) { const g = ctx.createConicGradient(ang - 0.9, cx, cy); g.addColorStop(0, "rgba(125,255,168,0)"); g.addColorStop(.143, "rgba(125,255,168,.2)"); g.addColorStop(.1435, "rgba(125,255,168,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = "rgba(125,255,168,.85)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); ctx.stroke();
+  const boxes = [];
+  planes.forEach(p => {
+    const [mx, my] = pos(p, now); p.mx = mx; p.my = my;
+    if (Math.hypot(mx, my) > RANGE + 1) { p.sx = -999; return; }
+    const brg = ((Math.atan2(mx, my) * 180 / Math.PI) + 360) % 360;
+    if ((sweep - brg + 360) % 360 < 6) p.lit = 1; p.lit = Math.max(.5, (p.lit || .5) - dt * .25);
+    const [x, y] = px(mx, my); p.sx = x; p.sy = y;
+    const sp = !!specialReason(p.a), col = sp ? "255,122,89" : "125,255,168", h = (p.a.track || 0) * Math.PI / 180;
+    const [tx, ty] = px(mx - Math.sin(h) * 1.5, my - Math.cos(h) * 1.5);
+    ctx.strokeStyle = "rgba(" + col + ",.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(h); ctx.fillStyle = "rgba(" + col + "," + p.lit + ")"; ctx.beginPath();
+    [[0,-12],[2.4,-3],[11,2],[11,5],[2.4,2.2],[1.8,8],[5,11],[5,12.5],[0,11.5],[-5,12.5],[-5,11],[-1.8,8],[-2.4,2.2],[-11,5],[-11,2],[-2.4,-3]].forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+    if (p.a.hex === featured) { ctx.strokeStyle = "#ffd27a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 19, 0, Math.PI * 2); ctx.stroke(); }
+    // Label: try a few spots around the plane so labels don't sit on top of each other
+    const name = (p.a.flight || "").trim() || p.a.r || "", altTxt = typeof p.a.alt_baro === "number" ? fmt(Math.round(p.a.alt_baro / 100) * 100) + " ft" : "";
+    ctx.font = '700 17px "Atkinson Hyperlegible",sans-serif'; const lw = Math.max(ctx.measureText(name).width, 70);
+    const spots = [[17, -8], [17, 30], [-lw - 17, -8], [-lw - 17, 30], [17, -42], [-lw - 17, -42]];
+    let lx = x + 17, ly = y - 8;
+    for (const [ox, oy] of spots) { const bx = x + ox, by = y + oy - 14; if (!boxes.some(b => bx < b[0] + b[2] && bx + lw > b[0] && by < b[1] + 36 && by + 36 > b[1])) { lx = bx; ly = y + oy; break; } }
+    boxes.push([lx, ly - 14, lw]);
+    ctx.textAlign = "left"; ctx.fillStyle = sp ? "#ffb39f" : "rgba(243,241,234," + Math.min(1, p.lit + .3) + ")";
+    ctx.fillText(name, lx, ly);
+    ctx.font = '15px "Atkinson Hyperlegible",sans-serif'; ctx.fillStyle = "rgba(" + col + "," + Math.min(1, p.lit + .25) + ")";
+    ctx.fillText(altTxt, lx, ly + 18);
+  });
+  drawPanel(now);
+  requestAnimationFrame(frame);
+}
+cv.addEventListener("click", e => {
+  const r = cv.getBoundingClientRect(), s = r.width / W, x = (e.clientX - r.left) / s, y = (e.clientY - r.top) / s;
+  let hit = null, bd = 45; planes.forEach(p => { const d = Math.hypot(p.sx - x, p.sy - y); if (d < bd) { bd = d; hit = p.a.hex; } });
+  if (hit) { featured = hit; manualUntil = performance.now() + 60000; lastPanel = ""; }
+});
+
+// ---------- Clock, night dimming, weather, fact ----------
+function tick() {
+  const n = new Date(); $("clk").textContent = hhmm(n);
+  $("dt").innerHTML = n.toLocaleDateString("en-GB", { weekday: "long" }) + "<br>" + n.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  document.body.classList.toggle("night", !/day/.test(location.search) && (n.getHours() >= 22 || n.getHours() < 7));
+  const doy = Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
+  $("fact").textContent = FACTS[doy % FACTS.length];
+}
+async function weather() {
+  try {
+    const j = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + spot.lat + "&longitude=" + spot.lon + "&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,visibility&wind_speed_unit=mph&timezone=Europe%2FLondon")).json();
+    const c = j.current, from = DIRS[Math.round(c.wind_direction_10m / 45) % 8].replace("north", "N").replace("south", "S").replace("east", "E").replace("west", "W").replace("-", "");
+    $("wxT").textContent = Math.round(c.temperature_2m) + "°";
+    const vis = c.visibility >= 10000 ? "Good visibility" : c.visibility >= 4000 ? "Moderate visibility" : "Poor visibility";
+    $("wxD").innerHTML = "Wind " + esc(from) + " " + Math.round(c.wind_speed_10m) + " mph<br>" + vis + " · " + (c.cloud_cover > 80 ? "cloudy" : c.cloud_cover > 40 ? "some cloud" : "clear skies");
+  } catch (e) {}
+}
+
+// ---------- Full screen, keep awake, pick up new versions ----------
+function goFull() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {});
+}
+document.addEventListener("click", goFull, true);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); });
+let version = null;
+async function checkVersion() {
+  try { const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim(); if (version && v !== version) location.reload(); version = v; } catch (e) {}
+}
+
+addEventListener("resize", fit); fit(); tick(); drawToday(); weather(); poll(); checkVersion();
+setInterval(tick, 10000); setInterval(poll, POLL_MS); setInterval(weather, 15 * 60000); setInterval(checkVersion, 15 * 60000);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
