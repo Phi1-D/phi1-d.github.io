@@ -4,65 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex">
-<title>Dad's Radar</title>
+<title>Daley Skywatcher</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b1416">
 <meta name="mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1416;--panel:#13201f;--line:#1f3331;--ph:#7dffa8;--ink:#f3f1ea;--mute:#9fb3ad;--hot:#ff7a59}
+:root{--bg:#0e1a1c;--panel:#182a2c;--line:#2d4846;--ph:#86ffb0;--ink:#ffffff;--mute:#c6d6d1;--hot:#ff7a59}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#050a0b;overflow:hidden;-webkit-user-select:none;user-select:none}
-body{color:var(--ink);font:18px/1.35 "Atkinson Hyperlegible",Roboto,sans-serif}
-.stage{position:absolute;left:0;top:0;width:1332px;height:800px;transform-origin:0 0;background:var(--bg);display:grid;grid-template-columns:800px 1fr;grid-template-rows:minmax(0,1fr) 100px;gap:14px;padding:16px;transition:filter 2s}
+body{color:var(--ink);font:20px/1.3 "Atkinson Hyperlegible",Roboto,sans-serif}
+.stage{position:absolute;left:0;top:0;width:1332px;height:800px;transform-origin:0 0;background:var(--bg);display:grid;grid-template-columns:800px 1fr;grid-template-rows:minmax(0,1fr) 92px;gap:12px;padding:14px;transition:filter 2s}
 body.night .stage{filter:brightness(.45)}
-.scope{background:radial-gradient(circle at 50% 50%,#0f2420 0,#0a1715 70%);border:1px solid var(--line);border-radius:22px;position:relative;overflow:hidden}
+.scope{background:radial-gradient(circle at 50% 50%,#12302a 0,#0b1a18 70%);border:1px solid var(--line);border-radius:22px;position:relative;overflow:hidden}
 .scope canvas{position:absolute;inset:0;width:100%;height:100%}
+#map{position:absolute;inset:0;overflow:hidden;filter:brightness(.62) saturate(.85)}
+#map img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none}
+.attr{position:absolute;right:14px;bottom:10px;font-size:12px;color:#d9e4e0;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:8px}
 .tag{position:absolute;left:20px;top:14px;font-size:24px;font-weight:700;color:var(--ph)}
 .tag small{display:block;font-size:16px;font-weight:400;color:var(--mute)}
-.rng{position:absolute;right:20px;top:16px;font-size:16px;color:var(--mute);text-align:right}
-.signal{position:absolute;left:20px;bottom:14px;font-size:15px;color:var(--mute);background:rgba(0,0,0,.4);padding:5px 12px;border-radius:999px}
+.rng{position:absolute;right:18px;top:14px;font-size:18px;color:var(--ink);text-align:right;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:12px}
+.signal{position:absolute;left:18px;bottom:12px;font-size:18px;color:var(--ink);background:rgba(0,0,0,.55);padding:5px 12px;border-radius:999px}
 .signal.bad{color:#ffb39f}
-.side{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px;min-height:0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px 20px;overflow:hidden}
-.lbl{font-size:16px;color:var(--mute);margin:0 0 4px}
-.air{font-size:21px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.route{font-size:30px;font-weight:700;line-height:1.1;margin:4px 0}
+.side{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px 18px;overflow:hidden}
+.lbl{font-size:19px;color:var(--mute);margin:0 0 2px}
+.nowhd{display:flex;justify-content:space-between;align-items:center}
+.back{font:inherit;font-size:18px;color:#06140e;background:var(--ph);border:0;border-radius:999px;padding:4px 14px;font-weight:700;display:none;cursor:pointer}
+.back.on{display:block}
+.air{font-size:23px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route{font-size:34px;font-weight:700;line-height:1.08;margin:2px 0}
 .route i{font-style:normal;color:var(--ph)}
-.type{font-size:23px}
-.pic{height:64px;margin:8px 0;border-radius:12px;background:#0e1918 center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.type{font-size:25px}
+.pic{height:112px;margin:6px 0;border-radius:12px;background:#081113 center/contain no-repeat;display:flex;align-items:center;justify-content:center}
 .pic svg{width:80%;height:80%}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.nums div{background:#0e1918;border-radius:14px;padding:6px 12px}
-.nums b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
-.nums span{font-size:15px;color:var(--mute)}
-.where{font-size:20px;margin-top:6px}
+.nums div{background:#0f1d1f;border-radius:14px;padding:4px 12px}
+.nums b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums span{font-size:17px;color:var(--mute)}
+.where{font-size:24px;margin-top:4px;font-weight:700}
 .empty{font-size:24px;color:var(--mute);padding:40px 0;text-align:center}
-.special{background:linear-gradient(90deg,#3a1d16,#2a1a17);border-color:#6b3326;display:flex;gap:14px;align-items:center}
+.special{background:linear-gradient(90deg,#4a2219,#33201b);border-color:#8a4230;display:flex;gap:14px;align-items:center;padding:10px 18px}
 .special.off{background:var(--panel);border-color:var(--line)}
 .special .dot{width:18px;height:18px;border-radius:50%;background:var(--hot);animation:ping 1.8s infinite;flex:none}
 .special.off .dot{background:#3b4a48;animation:none}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,122,89,.7)}70%{box-shadow:0 0 0 14px rgba(255,122,89,0)}100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}}
-.special b{color:#ffb39f;font-size:21px;display:block}
+.special b{color:#ffb39f;font-size:24px;display:block}
 .special.off b{color:var(--mute)}
-.special span{font-size:18px}
+.special span{font-size:21px}
 .today .lbl{margin:0 0 4px}
-.tl{display:flex;gap:14px;align-items:baseline;font-size:20px;padding:3px 0;border-top:1px solid var(--line)}
-.tl span{color:var(--mute);flex:none;min-width:110px;font-variant-numeric:tabular-nums}
+.tl{display:flex;gap:14px;align-items:baseline;font-size:23px;padding:3px 0;border-top:1px solid var(--line)}
+.tl span{color:var(--mute);flex:none;min-width:150px;font-variant-numeric:tabular-nums}
 .tl b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .tl b i{font-style:normal;font-weight:400;color:var(--mute)}
 .tl.rare span{color:#ffb39f}
 .foot{grid-column:1/-1;display:grid;grid-template-columns:auto auto 1fr;gap:14px}
 /* Portrait: radar on top, details below, footer at the bottom */
-body.portrait .stage{width:800px;height:1332px;grid-template-columns:1fr 1fr;grid-template-rows:740px minmax(0,1fr) 124px}
+body.portrait .stage{width:800px;height:1332px;grid-template-columns:1fr 1fr;grid-template-rows:700px minmax(0,1fr) 150px}
 body.portrait .scope{grid-column:1/-1}
 body.portrait .side{grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr)}
 body.portrait #now{grid-row:1/3}
-body.portrait .route{font-size:26px}
-body.portrait .pic{height:78px}
-body.portrait .clock{font-size:46px}
-body.portrait .locname{font-size:22px}
+body.portrait .route{font-size:28px}
+body.portrait .pic{height:110px}
+body.portrait .foot{grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr}
+body.portrait .clock{font-size:44px}
+body.portrait .wx b{font-size:32px}
+body.portrait .date,body.portrait .wx span{font-size:19px}
+body.portrait .foot .card{padding:4px 16px}
+body.portrait .brand b{font-size:25px}
+body.portrait .brand span{font-size:17px}
+body.portrait .brand{gap:12px}
+body.portrait .brand svg{width:44px;height:44px}
+body:not(.portrait) #rare .tl:nth-child(n+2){display:none}
+body.portrait .tl{font-size:20px}
+body.portrait .tl span{min-width:118px}
+body.portrait .nums span{font-size:15px}
+body.portrait .nums b{font-size:30px}
+body.portrait .brand{grid-column:1/-1;justify-content:center;text-align:center}
 body.portrait .foot .card{padding:10px 16px}
 .tag{cursor:pointer}
 .tag small u{text-decoration:none;color:var(--ph);border-bottom:1px dotted var(--ph)}
@@ -79,29 +98,31 @@ body.portrait .foot .card{padding:10px 16px}
 .box .opts button.on{background:var(--ph);color:#06140e;font-weight:700}
 .box .msg{min-height:26px;color:#ffb39f;margin-bottom:10px}
 .box .lbl2{font-size:16px;color:var(--mute);margin:4px 0 8px}
-.foot .card{display:flex;align-items:center;gap:16px;padding:10px 22px}
-.clock{font-size:56px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.date{font-size:20px;color:var(--mute);line-height:1.2}
-.wx b{font-size:34px}
-.wx span{font-size:17px;color:var(--mute);line-height:1.25}
-.loc{cursor:pointer;justify-content:space-between}
-.loc .lbl{margin:0 0 2px}
-.locname{margin:0;font-size:28px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chg{font-size:18px;color:var(--ph);border:2px solid var(--ph);border-radius:999px;padding:6px 16px;flex:none}
+.foot .card{display:flex;align-items:center;gap:16px;padding:8px 20px}
+.clock{font-size:60px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.date{font-size:22px;color:var(--mute);line-height:1.2}
+.wx b{font-size:40px}
+.wx span{font-size:20px;color:var(--mute);line-height:1.25}
+.brand{cursor:pointer;justify-content:flex-end;text-align:right}
+.brand svg{flex:none}
+.brand b{display:block;font-size:30px;letter-spacing:.5px;color:var(--ph);line-height:1.1}
+.brand span{font-size:19px;color:var(--mute);white-space:nowrap}
+.brand u{text-decoration:none;color:var(--ph);border-bottom:2px solid var(--ph)}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
   <section class="scope">
+    <div id="map"></div>
     <canvas id="cv"></canvas>
+    <div class="attr" id="attr"></div>
     <div class="rng"><span id="rngTxt">Rings every 5 miles</span><br>Tap a plane for details</div>
     <div class="signal" id="signal">Tuning in&hellip;</div>
   </section>
   <aside class="side">
-    <div class="card" id="now"><p class="lbl" id="nowLbl">Nearest to you now</p><div id="nowBody"><div class="empty">Waiting for the first plane&hellip;</div></div></div>
+    <div class="card" id="now"><div class="nowhd"><p class="lbl" id="nowLbl">Nearest to you now</p><button class="back" id="back">Back to nearest</button></div><div id="nowBody"><div class="empty">Waiting for the first plane&hellip;</div></div></div>
     <div class="card special off" id="sp"><div class="dot"></div><div><b id="spHead">No special visitors right now</b><span id="spTxt">Rare and military aircraft will appear here</span></div></div>
     <div class="card today">
-      <p class="lbl">Today</p>
       <div class="tl"><span>Planes seen</span><b id="tCount">0</b></div>
       <div class="tl"><span>Highest</span><b id="tHigh">&ndash;</b></div>
       <div class="tl"><span>Lowest</span><b id="tLow">&ndash;</b></div>
@@ -110,18 +131,21 @@ body.portrait .foot .card{padding:10px 16px}
   </aside>
   <div class="set" id="set"><div class="box">
     <h2>Where is home?</h2>
-    <p>Type a postcode or a town, then tap Find.</p>
-    <div class="row"><input id="q" placeholder="e.g. SO45 or Hythe" autocomplete="off"><button class="go" id="find">Find</button></div>
+    <p>Type a postcode, town or city anywhere in the world, then tap Find.</p>
+    <div class="row"><input id="q" placeholder="e.g. SO45, Hythe or New York" autocomplete="off"><button class="go" id="find">Find</button></div>
     <div class="msg" id="msg"></div>
     <div class="opts" id="hits"></div>
     <div class="lbl2">Radar range</div>
     <div class="opts" id="ranges"><button data-r="10">10 miles</button><button data-r="20">20 miles</button><button data-r="30">30 miles</button></div>
+    <div class="lbl2">Map</div>
+    <div class="opts" id="maps"><button data-m="sat">Satellite</button><button data-m="street">Street map</button><button data-m="plain">Plain radar</button></div>
     <div class="row" style="justify-content:flex-end;margin:0"><button id="close">Done</button></div>
   </div></div>
   <footer class="foot">
     <div class="card"><div class="clock" id="clk">--:--</div><div class="date" id="dt"></div></div>
     <div class="card wx"><b id="wxT">&ndash;</b><span id="wxD">Weather loading</span></div>
-    <div class="card loc" id="loc"><div><p class="lbl">Radar centred on</p><p class="locname" id="place">Home</p></div><span class="chg">Change</span></div>
+    <div class="card brand" id="loc"><div><b>Daley Skywatcher</b><span>Over <span id="place">home</span> · <u>change</u></span></div>
+      <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#2f8f5a" stroke-width="3"/><circle cx="32" cy="32" r="17" fill="none" stroke="#2f8f5a" stroke-width="3"/><path d="M32 32 L54 14" stroke="#86ffb0" stroke-width="4" stroke-linecap="round"/><circle cx="43" cy="42" r="4" fill="#ff7a59"/><circle cx="20" cy="24" r="3.5" fill="#86ffb0"/></svg></div>
   </footer>
 </div>
 
@@ -133,6 +157,7 @@ const PLACES = {  // add "#coventry" to the address to test from Coventry
   home: { lat: 50.86, lon: -1.40, name: "Hythe" },
   coventry: { lat: 52.41, lon: -1.47, name: "Coventry (test)" }
 };
+let MAPSTYLE = "sat";
 let RANGE = 20;              // miles to the outer ring (changeable on screen)
 const POLL_MS = 8000;        // how often to ask for aircraft
 const KT2MPH = 1.15078, MI_PER_DEG = 69.05;
@@ -144,6 +169,7 @@ try {
   const sv = JSON.parse(localStorage.getItem("radarSpot") || "null");
   if (sv && isFinite(sv.lat) && isFinite(sv.lon)) spot = sv;
   const rg = Number(localStorage.getItem("radarRange")); if ([10, 20, 30].includes(rg)) RANGE = rg;
+  const ms = localStorage.getItem("radarMap"); if (["sat", "street", "plain"].includes(ms)) MAPSTYLE = ms;
 } catch (e) {}
 let COSL = Math.cos(spot.lat * Math.PI / 180);
 const ringStep = () => RANGE > 20 ? 10 : 5;
@@ -159,7 +185,9 @@ const HY = [50.86, -1.40], hyCos = Math.cos(HY[0] * Math.PI / 180);
 const fromHythe = pts => pts.map(([x, y]) => [HY[0] + y / MI_PER_DEG, HY[1] + x / (MI_PER_DEG * hyCos)]);
 const COAST = fromHythe([[-26,-9.5],[-14,-8.6],[-6.2,-6.9],[0,-5],[4,-2.8],[2.2,-0.3],[-0.4,2.8],[-1.6,4.4],[0.6,4.6],[3,0.8],[6,-1.6],[10,-2.6],[15,-3.4],[26,-2.2]]);
 const IOW = fromHythe([[-8.4,-13.8],[-6,-12.1],[-1,-9.5],[4.4,-6.9],[8,-8.3],[11,-9.6],[14,-11.7],[12,-15],[4.4,-19.7],[-2,-16.8]]);
-const AIRPORTS = [["Southampton",50.950,-1.357],["Bournemouth",50.780,-1.842],["Solent",50.815,-1.207],["Birmingham",52.453,-1.748],["Coventry",52.370,-1.480]];
+let AIRPORTS = [], nearAirports = [];   // [name, lat, lon, code, 2 = large / 1 = medium], from the open OurAirports data
+function pickAirports() { nearAirports = AIRPORTS.filter(a => Math.hypot(...toMiles(a[1], a[2])) <= RANGE + 2); }
+fetch("airports.json").then(r => r.json()).then(j => { AIRPORTS = j; pickAirports(); }).catch(() => {});
 
 // ---------- What counts as rare or unusual ----------
 const RARE = {A388:"Airbus A380 superjumbo",B741:"Boeing 747 jumbo",B742:"Boeing 747 jumbo",B744:"Boeing 747 jumbo",B748:"Boeing 747-8 jumbo",B74S:"Boeing 747SP",
@@ -329,6 +357,7 @@ function lookup(a) {
 }
 
 // ---------- Panels ----------
+function backToNearest() { manualUntil = 0; lastPanel = ""; featured = null; pickFeatured(); }
 function pickFeatured() {
   if (performance.now() < manualUntil && featured && planes.some(p => p.a.hex === featured)) return;
   let best = null, bd = 1e9;
@@ -351,7 +380,8 @@ function drawPanel(now) {
   const look = d < 0.5 ? "Right overhead!" : "Look " + dirOf(Math.atan2(x, y) * 180 / Math.PI);
   const pic = inf.photo ? '<div class="pic" style="background-image:url(\'' + esc(inf.photo) + '\')"></div>'
     : '';  // no photo: show nothing rather than a generic drawing
-  $("nowLbl").textContent = performance.now() < manualUntil ? "The plane you picked" : "Nearest to you now";
+  const picked = performance.now() < manualUntil;
+  $("nowLbl").textContent = picked ? "The plane you picked" : "Nearest to you now"; $("back").classList.toggle("on", picked);
   $("nowBody").innerHTML = '<div class="air">' + esc(who ? who + " · " + cs : cs) + '</div><div class="route">' + route + '</div><div class="type">' + esc(type || "\u00a0") + "</div>" + pic +
     '<div class="nums"><div><b>' + alt + '</b><span>height, feet</span></div><div><b>' + fmt((a.gs || 0) * KT2MPH) + '</b><span>speed, mph</span></div><div><b>' + d.toFixed(1) + '</b><span>miles away</span></div></div>' +
     '<div class="where">' + look + climb + "</div>";
@@ -375,31 +405,56 @@ function fit() {
   stage.style.transform = "translate(" + (innerWidth - SW * s) / 2 + "px," + (innerHeight - SH * s) / 2 + "px) scale(" + s + ")";
   const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
   R = Math.min(W, H) / 2 - 36; cx = W / 2; cy = H / 2 + 10;
+  drawMap();
 }
 const px = (x, y) => [cx + x / RANGE * R, cy - y / RANGE * R];
+// ---------- Map underneath the radar (satellite or street), built from standard web-map tiles ----------
+const TILES = { sat: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                street: "https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png" };
+const ATTR = { sat: "Imagery © Esri, Maxar, Earthstar Geographics", street: "© OpenStreetMap contributors © CARTO", plain: "" };
+function drawMap() {
+  const el = $("map"); $("attr").textContent = ATTR[MAPSTYLE]; $("attr").style.display = ATTR[MAPSTYLE] ? "" : "none";
+  if (MAPSTYLE === "plain" || !R) { el.innerHTML = ""; return; }
+  const latR = spot.lat * Math.PI / 180, mppWanted = RANGE * 1609.34 / R;
+  const z = Math.max(3, Math.min(15, Math.round(Math.log2(156543.03 * Math.cos(latR) / mppWanted))));
+  const n = 2 ** z, wx = (spot.lon + 180) / 360 * n * 256, wy = (1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n * 256;
+  const k = (R / RANGE) * (156543.03 * Math.cos(latR) / n / 1609.34);   // screen pixels per tile pixel
+  const x0 = Math.floor((wx - cx / k) / 256), x1 = Math.floor((wx + (W - cx) / k) / 256);
+  const y0 = Math.floor((wy - cy / k) / 256), y1 = Math.floor((wy + (H - cy) / k) / 256);
+  let h = "";
+  for (let ty = Math.max(0, y0); ty <= Math.min(n - 1, y1); ty++) for (let tx = x0; tx <= x1; tx++) {
+    const url = TILES[MAPSTYLE].replace("{z}", z).replace("{x}", ((tx % n) + n) % n).replace("{y}", ty);
+    h += '<img src="' + url + '" style="left:' + (cx + (tx * 256 - wx) * k).toFixed(1) + "px;top:" + (cy + (ty * 256 - wy) * k).toFixed(1) + "px;width:" + (256 * k + 0.6).toFixed(1) + 'px" alt="">';
+  }
+  el.innerHTML = h;
+}
 function line(pts, close) { ctx.beginPath(); pts.forEach(([la, lo], i) => { const [a, b] = px(...toMiles(la, lo)); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); if (close) ctx.closePath(); }
 function frame(now) {
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   sweep = (sweep + dt * 90) % 360;
   ctx.clearRect(0, 0, W, H);
+  if (MAPSTYLE === "plain") {
   ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R + 20, 0, Math.PI * 2); ctx.clip();
   ctx.fillStyle = "rgba(125,255,168,.12)"; ctx.strokeStyle = "rgba(125,255,168,.35)"; ctx.lineWidth = 1.5;
   line(COAST.concat([[COAST[COAST.length - 1][0] + 1, COAST[COAST.length - 1][1]], [COAST[0][0] + 1, COAST[0][1]]]), true); ctx.fill(); line(COAST); ctx.stroke();
   line(IOW, true); ctx.fill(); ctx.stroke();
   ctx.restore();
-  ctx.strokeStyle = "rgba(125,255,168,.28)"; ctx.lineWidth = 1;
+  }
+  ctx.shadowColor = "rgba(0,0,0,.9)"; ctx.shadowBlur = 4;
+  ctx.strokeStyle = "rgba(134,255,176,.55)"; ctx.lineWidth = 1.5;
   const stp = ringStep();
   for (let m = stp; m <= RANGE; m += stp) { ctx.beginPath(); ctx.arc(cx, cy, m / RANGE * R, 0, Math.PI * 2); ctx.stroke(); }
   ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(125,255,168,.75)"; ctx.font = '700 20px "Atkinson Hyperlegible",sans-serif';
   [["N", 0, -R - 18], ["S", 0, R + 18], ["E", R + 18, 0], ["W", -R - 18, 0]].forEach(([t, x, y]) => ctx.fillText(t, cx + x, cy + y));
-  ctx.font = '14px "Atkinson Hyperlegible",sans-serif'; ctx.fillStyle = "rgba(159,179,173,.8)";
+  ctx.font = '16px "Atkinson Hyperlegible",sans-serif'; ctx.fillStyle = "rgba(230,240,236,.9)";
   for (let m = stp; m <= RANGE; m += stp) ctx.fillText(m + " mi", cx + m / RANGE * R * .71 + 16, cy - m / RANGE * R * .71);
-  AIRPORTS.forEach(([n, la, lo]) => { const [mx, my] = toMiles(la, lo); if (Math.hypot(mx, my) > RANGE) return; const [x, y] = px(mx, my);
-    ctx.strokeStyle = "rgba(243,241,234,.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 7, y + 4); ctx.lineTo(x + 7, y - 4); ctx.stroke();
-    ctx.fillStyle = "rgba(243,241,234,.75)"; ctx.textAlign = "left"; ctx.font = '15px "Atkinson Hyperlegible",sans-serif'; ctx.fillText(n, x + 10, y + 1); });
-  ctx.fillStyle = "#ffd27a"; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
-  ctx.textAlign = "left"; ctx.font = '700 15px "Atkinson Hyperlegible",sans-serif'; ctx.fillText("Home", cx + 10, cy + 15);
+  nearAirports.forEach(([n, la, lo, code, big]) => { const [mx, my] = toMiles(la, lo); if (Math.hypot(mx, my) > RANGE + 1) return; const [x, y] = px(mx, my);
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = big === 2 ? 3 : 2; ctx.beginPath(); ctx.moveTo(x - 8, y + 5); ctx.lineTo(x + 8, y - 5); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.font = (big === 2 ? "700 18px" : "16px") + ' "Atkinson Hyperlegible",sans-serif'; ctx.fillText(n, x + 11, y + 1); });
+  ctx.fillStyle = "#ffd27a"; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = "left"; ctx.font = '700 18px "Atkinson Hyperlegible",sans-serif'; ctx.fillText("Home", cx + 11, cy + 17);
+  ctx.shadowBlur = 0;
   const ang = (sweep - 90) * Math.PI / 180;
   if (ctx.createConicGradient) { const g = ctx.createConicGradient(ang - 0.9, cx, cy); g.addColorStop(0, "rgba(125,255,168,0)"); g.addColorStop(.143, "rgba(125,255,168,.2)"); g.addColorStop(.1435, "rgba(125,255,168,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); }
   ctx.strokeStyle = "rgba(125,255,168,.85)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); ctx.stroke();
@@ -413,21 +468,22 @@ function frame(now) {
     const sp = !!specialReason(p.a), col = sp ? "255,122,89" : "125,255,168", h = (p.a.track || 0) * Math.PI / 180;
     const [tx, ty] = px(mx - Math.sin(h) * 1.5, my - Math.cos(h) * 1.5);
     ctx.strokeStyle = "rgba(" + col + ",.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
-    ctx.save(); ctx.translate(x, y); ctx.rotate(h); ctx.fillStyle = "rgba(" + col + "," + p.lit + ")"; ctx.beginPath();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(h); ctx.scale(1.25, 1.25); ctx.fillStyle = "rgba(" + col + "," + Math.max(.8, p.lit) + ")"; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.lineWidth = 1.5; ctx.beginPath();
     [[0,-12],[2.4,-3],[11,2],[11,5],[2.4,2.2],[1.8,8],[5,11],[5,12.5],[0,11.5],[-5,12.5],[-5,11],[-1.8,8],[-2.4,2.2],[-11,5],[-11,2],[-2.4,-3]].forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b));
-    ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
     if (p.a.hex === featured) { ctx.strokeStyle = "#ffd27a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 19, 0, Math.PI * 2); ctx.stroke(); }
     // Label: try a few spots around the plane so labels don't sit on top of each other
     const name = (p.a.flight || "").trim() || p.a.r || "", altTxt = typeof p.a.alt_baro === "number" ? fmt(Math.round(p.a.alt_baro / 100) * 100) + " ft" : "";
-    ctx.font = '700 17px "Atkinson Hyperlegible",sans-serif'; const lw = Math.max(ctx.measureText(name).width, 70);
-    const spots = [[17, -8], [17, 30], [-lw - 17, -8], [-lw - 17, 30], [17, -42], [-lw - 17, -42]];
+    ctx.font = '700 20px "Atkinson Hyperlegible",sans-serif'; const lw = Math.max(ctx.measureText(name).width, 80);
+    const spots = [[19, -8], [19, 34], [-lw - 19, -8], [-lw - 19, 34], [19, -48], [-lw - 19, -48]];
     let lx = x + 17, ly = y - 8;
-    for (const [ox, oy] of spots) { const bx = x + ox, by = y + oy - 14; if (!boxes.some(b => bx < b[0] + b[2] && bx + lw > b[0] && by < b[1] + 36 && by + 36 > b[1])) { lx = bx; ly = y + oy; break; } }
-    boxes.push([lx, ly - 14, lw]);
-    ctx.textAlign = "left"; ctx.fillStyle = sp ? "#ffb39f" : "rgba(243,241,234," + Math.min(1, p.lit + .3) + ")";
+    for (const [ox, oy] of spots) { const bx = x + ox, by = y + oy - 16; if (!boxes.some(b => bx < b[0] + b[2] && bx + lw > b[0] && by < b[1] + 42 && by + 42 > b[1])) { lx = bx; ly = y + oy; break; } }
+    boxes.push([lx, ly - 16, lw]);
+    ctx.shadowColor = "rgba(0,0,0,.95)"; ctx.shadowBlur = 5;
+    ctx.textAlign = "left"; ctx.fillStyle = sp ? "#ffc2b2" : "#ffffff";
     ctx.fillText(name, lx, ly);
-    ctx.font = '15px "Atkinson Hyperlegible",sans-serif'; ctx.fillStyle = "rgba(" + col + "," + Math.min(1, p.lit + .25) + ")";
-    ctx.fillText(altTxt, lx, ly + 18);
+    ctx.font = '700 17px "Atkinson Hyperlegible",sans-serif'; ctx.fillStyle = "rgb(" + col + ")";
+    ctx.fillText(altTxt, lx, ly + 20); ctx.shadowBlur = 0;
   });
   drawPanel(now);
   requestAnimationFrame(frame);
@@ -435,7 +491,8 @@ function frame(now) {
 cv.addEventListener("click", e => {
   const r = cv.getBoundingClientRect(), s = r.width / W, x = (e.clientX - r.left) / s, y = (e.clientY - r.top) / s;
   let hit = null, bd = 45; planes.forEach(p => { const d = Math.hypot(p.sx - x, p.sy - y); if (d < bd) { bd = d; hit = p.a.hex; } });
-  if (hit) { featured = hit; manualUntil = performance.now() + 60000; lastPanel = ""; }
+  if (hit && !(hit === featured && performance.now() < manualUntil)) { featured = hit; manualUntil = performance.now() + 120000; lastPanel = ""; }
+  else backToNearest();
 });
 
 // ---------- Clock, night dimming, weather, fact ----------
@@ -470,11 +527,11 @@ async function checkVersion() {
 // ---------- Change location and range on screen ----------
 const setEl = $("set");
 function openSet() { setEl.classList.add("on"); $("msg").textContent = ""; $("hits").innerHTML = ""; markRange(); }
-function markRange() { [...$("ranges").children].forEach(b => b.classList.toggle("on", Number(b.dataset.r) === RANGE)); }
+function markRange() { [...$("ranges").children].forEach(b => b.classList.toggle("on", Number(b.dataset.r) === RANGE)); [...$("maps").children].forEach(b => b.classList.toggle("on", b.dataset.m === MAPSTYLE)); }
 function useSpot(p) {
   spot = { lat: Math.round(p.lat * 100) / 100, lon: Math.round(p.lon * 100) / 100, name: p.name };  // about 1 km: close enough, and private
   COSL = Math.cos(spot.lat * Math.PI / 180);
-  store("radarSpot", spot); showPlace(); planes = []; featured = null; lastPanel = ""; poll(); weather();
+  store("radarSpot", spot); showPlace(); planes = []; featured = null; lastPanel = ""; pickAirports(); drawMap(); poll(); weather();
   $("msg").textContent = ""; $("hits").innerHTML = '<button class="on">Now centred on ' + esc(spot.name) + "</button>";
 }
 async function find() {
@@ -490,8 +547,8 @@ async function find() {
       const j = await (await fetch("https://api.postcodes.io/outcodes/" + pc)).json();
       if (j.result) hits = [{ lat: j.result.latitude, lon: j.result.longitude, name: (j.result.admin_district || [pc])[0] + " (" + pc + ")" }];
     } else {
-      const j = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&countryCode=GB&name=" + encodeURIComponent(q))).json();
-      hits = (j.results || []).map(r => ({ lat: r.latitude, lon: r.longitude, name: r.name, area: r.admin2 || r.admin1 || "" }));
+      const j = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&name=" + encodeURIComponent(q))).json();
+      hits = (j.results || []).map(r => ({ lat: r.latitude, lon: r.longitude, name: r.name, area: [r.admin1, r.country].filter(Boolean).join(", ") }));
     }
     if (!hits.length) { $("msg").textContent = "Couldn't find that. Try a postcode, like SO45 4AA."; return; }
     $("msg").textContent = hits.length > 1 ? "Which one?" : "";
@@ -501,10 +558,12 @@ async function find() {
   } catch (e) { $("msg").textContent = "No connection. Check the Wi-Fi and try again."; }
 }
 $("loc").addEventListener("click", openSet);
+$("back").addEventListener("click", e => { e.stopPropagation(); backToNearest(); });
 $("find").addEventListener("click", find);
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") find(); });
 $("close").addEventListener("click", () => setEl.classList.remove("on"));
-$("ranges").addEventListener("click", e => { const r = Number(e.target.dataset && e.target.dataset.r); if (!r) return; RANGE = r; try { localStorage.setItem("radarRange", r); } catch (x) {} showPlace(); markRange(); poll(); });
+$("ranges").addEventListener("click", e => { const r = Number(e.target.dataset && e.target.dataset.r); if (!r) return; RANGE = r; try { localStorage.setItem("radarRange", r); } catch (x) {} showPlace(); markRange(); pickAirports(); drawMap(); poll(); });
+$("maps").addEventListener("click", e => { const m = e.target.dataset && e.target.dataset.m; if (!m) return; MAPSTYLE = m; try { localStorage.setItem("radarMap", m); } catch (x) {} markRange(); drawMap(); });
 
 // Look up every aircraft in range in turn (type, route, operator), nearest first
 setInterval(() => {
