@@ -64,6 +64,7 @@ body.night .stage{filter:brightness(.45)}
 .special span{font-size:21px}
 .today .lbl{margin:0 0 4px}
 .today .lbl+.tl{border-top:0}
+.today .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl{display:flex;gap:14px;align-items:baseline;font-size:23px;padding:3px 0;border-top:1px solid var(--line)}
 .tl span{color:var(--mute);flex:none;min-width:150px;font-variant-numeric:tabular-nums}
 .tl b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
@@ -116,6 +117,8 @@ body.portrait .nums b{font-size:30px}
 .brand b{font-size:32px;letter-spacing:.3px;color:var(--ph);line-height:1}
 .locb{font:inherit;position:absolute;left:18px;top:14px;z-index:2;display:flex;align-items:center;gap:9px;background:rgba(0,0,0,.55);border:0;border-radius:12px;padding:6px 14px;color:var(--ink);cursor:pointer;font-size:20px;white-space:nowrap;max-width:440px}
 .locb span{overflow:hidden;text-overflow:ellipsis}
+.locb b{font-weight:700;flex:none;color:var(--ink)}
+.locb b:empty{display:none}
 .locb u{text-decoration:none;color:var(--ph);font-weight:700;border-bottom:2px solid var(--ph);flex:none}
 .wx{display:flex;align-items:center;gap:10px;line-height:1.15}
 .wx b{font-size:34px}
@@ -146,7 +149,7 @@ body.portrait .date{font-size:14px}
     <div id="map"></div>
     <canvas id="cv"></canvas>
     <div class="attr" id="attr"></div>
-    <button class="locb" id="loc" aria-label="Change location"><svg width="16" height="20" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 21s7-7.2 7-12.2A7 7 0 0 0 2 8.8C2 13.8 9 21 9 21z" fill="none" stroke="#ffffff" stroke-width="2"/><circle cx="9" cy="9" r="2.6" fill="#ffffff"/></svg><span id="place">home</span><u>Change</u></button>
+    <button class="locb" id="loc" aria-label="Change location"><svg width="16" height="20" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 21s7-7.2 7-12.2A7 7 0 0 0 2 8.8C2 13.8 9 21 9 21z" fill="none" stroke="#ffffff" stroke-width="2"/><circle cx="9" cy="9" r="2.6" fill="#ffffff"/></svg><span id="place">home</span><b id="ltime"></b><u>Change</u></button>
     <div class="rng"><span id="rngTxt">Rings every 5 miles</span><br>Tap a plane for details</div>
     <div class="signal" id="signal">Tuning in&hellip;</div>
   </section>
@@ -154,7 +157,7 @@ body.portrait .date{font-size:14px}
     <div class="card" id="now"><div class="nowhd"><p class="lbl" id="nowLbl">Nearest now</p><button class="back" id="back">Back to nearest</button></div><div id="nowBody"><div class="empty">Waiting for the first plane&hellip;</div></div></div>
     <div class="card special off" id="sp"><div class="dot"></div><div><b id="spHead">No unusual aircraft right now</b><span id="spTxt">Rare types, military, helicopters and gliders show here</span></div></div>
     <div class="card today">
-      <p class="lbl">Today so far</p>
+      <p class="lbl" id="todayLbl">Today so far</p>
       <div class="tl"><span>Planes seen</span><b id="tCount">0</b></div>
       <div class="tl"><span>Highest</span><b id="tHigh">&ndash;</b></div>
       <div class="tl"><span>Lowest</span><b id="tLow">&ndash;</b></div>
@@ -312,9 +315,16 @@ function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 
 // ---------- Today's log (kept on the tablet, resets at midnight) ----------
-let day = load("radarDay", null);
+// One log per place, so switching location doesn't mix up the day's figures
+const placeKey = () => spot.lat.toFixed(2) + "," + spot.lon.toFixed(2);
+let days = load("radarDays", {});
 function freshDay() { return { key: todayKey(), seen: {}, high: 0, highWho: "", low: 0, lowWho: "", rare: [] }; }
+let day = days[placeKey()]; try { localStorage.removeItem("radarDay"); } catch (e) {}
 if (!day || day.key !== todayKey()) day = freshDay();
+function switchDay() {
+  day = days[placeKey()]; if (!day || day.key !== todayKey()) day = freshDay();
+  drawToday();
+}
 function logPlane(a, p) {
   if (day.key !== todayKey()) day = freshDay();
   day.seen[a.hex] = 1;
@@ -362,7 +372,10 @@ function drawToday() {
       (i ? "" : '<em>' + (day.rare.length > 1 ? "All " + day.rare.length : "More") + " &rsaquo;</em>") + "</div>").join("")
     : '<div class="tl rare"><span>Unusual</span><b><i>Nothing yet today</i></b></div>';
   if (rareEl.classList.contains("on")) drawRareList();
-  store("radarDay", day);
+  day.used = Date.now(); days[placeKey()] = day;
+  const ks = Object.keys(days); if (ks.length > 12) ks.sort((m, n) => (days[m].used || 0) - (days[n].used || 0)).slice(0, ks.length - 12).forEach(k => delete days[k]);
+  store("radarDays", days);
+  $("todayLbl").textContent = "Today so far over " + (spot.name || "here");
 }
 
 // ---------- Aircraft data ----------
@@ -457,7 +470,7 @@ function routeLeg(a, inf) {
 }
 function drawPanel(now) {
   const p = planes.find(q => q.a.hex === featured);
-  if (!p) { if (lastPanel !== "none") { $("nowBody").innerHTML = '<div class="empty">The sky is quiet right now</div>'; lastPanel = "none"; } return; }
+  if (!p) { if (lastPanel !== "none") { $("nowLbl").textContent = "Nearest to " + (spot.name || "you") + " now"; $("back").classList.remove("on"); $("nowBody").innerHTML = '<div class="empty">The sky is quiet right now</div>'; lastPanel = "none"; } return; }
   const a = p.a, [x, y] = pos(p, now), d = Math.hypot(x, y), inf = lookup(a) || {};
   const key = a.hex + "|" + d.toFixed(1) + "|" + (inf.type || "") + (inf.from ? inf.from.n : "");
   if (key === lastPanel) return; lastPanel = key;
@@ -603,12 +616,18 @@ cv.addEventListener("click", e => {
 // ---------- Clock, night dimming, weather, fact ----------
 function tick() {
   const n = new Date(); $("clk").textContent = hhmm(n);
+  // Local time at the radar's location, shown only when it differs from the tablet's clock
+  let lt = "";
+  try { if (spot.tz) { const o = { hour: "2-digit", minute: "2-digit", hour12: false }; const there = n.toLocaleTimeString("en-GB", Object.assign({ timeZone: spot.tz }, o)), here = n.toLocaleTimeString("en-GB", o);
+    if (there !== here) { const dd = n.toLocaleDateString("en-GB", { timeZone: spot.tz, weekday: "short" }), hd = n.toLocaleDateString("en-GB", { weekday: "short" }); lt = "· " + there + (dd !== hd ? " " + dd : "") + " local"; } } } catch (e) {}
+  $("ltime").textContent = lt;
   $("dt").innerHTML = n.toLocaleDateString("en-GB", { weekday: "long" }) + "<br>" + n.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
   document.body.classList.toggle("night", !/day/.test(location.search) && (n.getHours() >= 22 || n.getHours() < 7));
 }
 async function weather() {
   try {
-    const j = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + spot.lat + "&longitude=" + spot.lon + "&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,visibility&wind_speed_unit=mph&timezone=Europe%2FLondon")).json();
+    const j = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + spot.lat + "&longitude=" + spot.lon + "&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,visibility&wind_speed_unit=mph&timezone=auto")).json();
+    if (j.timezone && spot.tz !== j.timezone) { spot.tz = j.timezone; store("radarSpot", spot); tick(); }
     const c = j.current, from = DIRS[Math.round(c.wind_direction_10m / 45) % 8].replace("north", "N").replace("south", "S").replace("east", "E").replace("west", "W").replace("-", "");
     $("wxT").textContent = Math.round(c.temperature_2m) + "°";
     const vis = c.visibility >= 10000 ? "Good visibility" : c.visibility >= 4000 ? "Moderate visibility" : "Poor visibility";
@@ -636,7 +655,7 @@ function markRange() { [...$("ranges").querySelectorAll("button")].forEach(b => 
 function useSpot(p) {
   spot = { lat: Math.round(p.lat * 100) / 100, lon: Math.round(p.lon * 100) / 100, name: p.name };  // about 1 km: close enough, and private
   COSL = Math.cos(spot.lat * Math.PI / 180);
-  store("radarSpot", spot); showPlace(); planes = []; featured = null; lastPanel = ""; pickAirports(); drawMap(); poll(); weather();
+  store("radarSpot", spot); switchDay(); showPlace(); planes = []; featured = null; lastPanel = ""; pickAirports(); drawMap(); poll(); weather();
   $("msg").textContent = ""; $("hits").innerHTML = '<button class="on">Now centred on ' + esc(spot.name) + "</button>";
 }
 // Use the tablet's own location (Android uses Wi-Fi/GPS; asks permission the first time). Rounded to about 1 km like everything else.
