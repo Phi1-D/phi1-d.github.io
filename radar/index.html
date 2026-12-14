@@ -30,15 +30,15 @@ body.night .stage{filter:brightness(.45)}
 .side{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;min-height:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px 18px;overflow:hidden}
 .lbl{font-size:19px;color:var(--mute);margin:0 0 2px}
-.nowhd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nowhd{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:38px;margin:-6px 0 2px}
 .nowhd .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.back{font:inherit;font-size:16px;font-weight:700;color:var(--ph);background:transparent;border:1.5px solid var(--ph);border-radius:999px;padding:2px 12px;display:none;cursor:pointer}
+.back{font:inherit;font-size:16px;font-weight:700;color:var(--ph);background:transparent;border:1.5px solid var(--ph);border-radius:999px;padding:7px 18px;line-height:1.1;display:none;cursor:pointer;flex:none;white-space:nowrap}
 .back.on{display:block}
 .air{font-size:23px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route{font-size:34px;font-weight:700;line-height:1.15;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route i{font-style:normal;color:var(--ph)}
 .type{font-size:25px}
-.pic{height:94px;margin:4px 0;border-radius:12px;background:transparent center/contain no-repeat;position:relative}
+.pic{height:86px;margin:4px 0;border-radius:12px;background:transparent center/contain no-repeat;position:relative}
 .pic a{position:absolute;right:0;bottom:0;font-size:12px;color:#d9e4e0;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:6px;text-decoration:none}
 .pic svg{width:80%;height:80%}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
