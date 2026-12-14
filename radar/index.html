@@ -672,7 +672,7 @@ function useHere() {
     } catch (e) {}
     useSpot({ lat, lon, name: name || "This tablet's location" });
   }, err => {
-    $("msg").textContent = err.code === 1 ? "Location permission was refused. Allow it for this page in Chrome's site settings, or search for a place instead."
+    $("msg").textContent = err.code === 1 ? "This browser or kiosk app isn't allowing location. Search for a postcode or town instead (or allow location for this page in the browser's settings)."
       : "Couldn't get a location fix just now. Check Location is switched on in the tablet's settings, or search for a place instead.";
   }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
 }
