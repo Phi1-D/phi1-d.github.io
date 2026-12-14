@@ -172,7 +172,7 @@ body.portrait .date{font-size:14px}
   <div class="set" id="set"><div class="box">
     <div class="bhd"><h2>Radar settings</h2><button id="close" class="go">Done</button></div>
     <p class="sec">Centre on a place</p>
-    <div class="row"><input id="q" placeholder="Postcode, town or city anywhere" autocomplete="off"><button class="go" id="find">Find</button><button id="here">Use this tablet's location</button></div>
+    <div class="row"><input id="q" placeholder="Postcode, town or city anywhere" autocomplete="off"><button class="go" id="find">Find</button></div>
     <div class="msg" id="msg"></div>
     <div class="opts" id="hits"></div>
     <p class="sec">Or pick an airport</p>
@@ -622,7 +622,6 @@ function tick() {
     if (there !== here) { const dd = n.toLocaleDateString("en-GB", { timeZone: spot.tz, weekday: "short" }), hd = n.toLocaleDateString("en-GB", { weekday: "short" }); lt = "· " + there + (dd !== hd ? " " + dd : "") + " local"; } } } catch (e) {}
   $("ltime").textContent = lt;
   $("dt").innerHTML = n.toLocaleDateString("en-GB", { weekday: "long" }) + "<br>" + n.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-  document.body.classList.toggle("night", !/day/.test(location.search) && (n.getHours() >= 22 || n.getHours() < 7));
 }
 async function weather() {
   try {
@@ -657,24 +656,6 @@ function useSpot(p) {
   COSL = Math.cos(spot.lat * Math.PI / 180);
   store("radarSpot", spot); switchDay(); showPlace(); planes = []; featured = null; lastPanel = ""; pickAirports(); drawMap(); poll(); weather();
   $("msg").textContent = ""; $("hits").innerHTML = '<button class="on">Now centred on ' + esc(spot.name) + "</button>";
-}
-// Use the tablet's own location (Android uses Wi-Fi/GPS; asks permission the first time). Rounded to about 1 km like everything else.
-function useHere() {
-  if (!navigator.geolocation) { $("msg").textContent = "This tablet can't share its location."; return; }
-  $("msg").textContent = "Finding this tablet's location…"; $("hits").innerHTML = "";
-  navigator.geolocation.getCurrentPosition(async pos => {
-    const lat = pos.coords.latitude, lon = pos.coords.longitude;
-    let name = "";
-    try {  // UK: name it by postcode district and town, e.g. "SO45 · Hythe"
-      const j = await (await fetch("https://api.postcodes.io/postcodes?lon=" + lon.toFixed(3) + "&lat=" + lat.toFixed(3) + "&limit=1")).json();
-      const r = j && j.result && j.result[0];
-      if (r) name = r.outcode + (r.admin_ward || r.parish ? " · " + String(r.parish || r.admin_ward).replace(/, unparished area$/i, "") : "");
-    } catch (e) {}
-    useSpot({ lat, lon, name: name || "This tablet's location" });
-  }, err => {
-    $("msg").textContent = err.code === 1 ? "This browser or kiosk app isn't allowing location. Search for a postcode or town instead (or allow location for this page in the browser's settings)."
-      : "Couldn't get a location fix just now. Check Location is switched on in the tablet's settings, or search for a place instead.";
-  }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
 }
 async function find() {
   const q = $("q").value.trim(); if (!q) return;
@@ -715,7 +696,6 @@ $("loc").addEventListener("click", openSet);
 $("back").addEventListener("click", e => { e.stopPropagation(); backToNearest(); });
 $("find").addEventListener("click", find);
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") find(); });
-$("here").addEventListener("click", useHere);
 $("close").addEventListener("click", () => setEl.classList.remove("on"));
 $("rare").addEventListener("click", () => { if (!day.rare.length) return; drawRareList(); rareEl.classList.add("on"); });
 $("rareClose").addEventListener("click", () => rareEl.classList.remove("on"));
