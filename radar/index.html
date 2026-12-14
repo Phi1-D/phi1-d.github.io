@@ -38,7 +38,8 @@ body.night .stage{filter:brightness(.45)}
 .route{font-size:34px;font-weight:700;line-height:1.15;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route i{font-style:normal;color:var(--ph)}
 .type{font-size:25px}
-.pic{height:112px;margin:6px 0;border-radius:12px;background:#081113 center/contain no-repeat;display:flex;align-items:center;justify-content:center}
+.pic{height:94px;margin:4px 0;border-radius:12px;background:transparent center/contain no-repeat;position:relative}
+.pic a{position:absolute;right:0;bottom:0;font-size:12px;color:#d9e4e0;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:6px;text-decoration:none}
 .pic svg{width:80%;height:80%}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .nums div{background:#0f1d1f;border-radius:14px;padding:4px 12px}
@@ -54,7 +55,9 @@ body.night .stage{filter:brightness(.45)}
 .special .dot{width:18px;height:18px;border-radius:50%;background:var(--hot);animation:ping 1.8s infinite;flex:none}
 .special.off .dot{background:#3b4a48;animation:none}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,122,89,.7)}70%{box-shadow:0 0 0 14px rgba(255,122,89,0)}100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}}
-.special b{color:#ffb39f;font-size:24px;display:block}
+.special b{color:#ffb39f;font-size:24px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.special span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.special>div:last-child{min-width:0;flex:1}
 .special.off b{color:var(--ink);font-size:20px;font-weight:600}
 .special.off span{font-size:17px;color:var(--mute)}
 .special.off{padding:8px 18px}
@@ -70,7 +73,8 @@ body.night .stage{filter:brightness(.45)}
 .tl.rare b{flex:1}
 .tl em{font-style:normal;font-size:18px;font-weight:700;color:var(--ph);flex:none;white-space:nowrap}
 #rareList .rc{display:flex;gap:18px;padding:14px 0;border-top:1px solid var(--line)}
-.rp{flex:none;width:220px;height:140px;border-radius:12px;background:#081113 center/cover no-repeat}
+.rp{flex:none;width:220px;height:140px;border-radius:12px;background:transparent center/contain no-repeat;position:relative}
+.rp i{position:absolute;right:0;bottom:0;font-style:normal;font-size:12px;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:6px}
 .rt{flex:1}
 .rw{margin:0;font-size:17px;color:#ffb39f}
 .rt h3{margin:2px 0 6px;font-size:26px}
@@ -83,7 +87,7 @@ body.portrait .scope{grid-column:1/-1}
 body.portrait .side{grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr)}
 body.portrait #now{grid-row:1/3}
 body.portrait .route{font-size:28px}
-body.portrait .pic{height:110px}
+body.portrait .pic{height:170px}
 body:not(.portrait) #rare .tl:nth-child(n+2){display:none}
 body.portrait .tl{font-size:20px}
 body.portrait .tl span{min-width:118px}
@@ -148,7 +152,7 @@ body.portrait .date{font-size:14px}
   </section>
   <aside class="side">
     <div class="card" id="now"><div class="nowhd"><p class="lbl" id="nowLbl">Nearest now</p><button class="back" id="back">Back to nearest</button></div><div id="nowBody"><div class="empty">Waiting for the first plane&hellip;</div></div></div>
-    <div class="card special off" id="sp"><div class="dot"></div><div><b id="spHead">No special visitors right now</b><span id="spTxt">Rare and military aircraft will appear here</span></div></div>
+    <div class="card special off" id="sp"><div class="dot"></div><div><b id="spHead">No unusual aircraft right now</b><span id="spTxt">Rare types, military, helicopters and gliders show here</span></div></div>
     <div class="card today">
       <p class="lbl">Today so far</p>
       <div class="tl"><span>Planes seen</span><b id="tCount">0</b></div>
@@ -158,14 +162,14 @@ body.portrait .date{font-size:14px}
     </div>
   </aside>
   <div class="set" id="rareSet"><div class="box">
-    <div class="bhd"><h2>Today's special visitors</h2><button id="rareClose" class="go">Done</button></div>
-    <p class="note">Rare, military and unusual aircraft seen today, newest first. The list clears at midnight.</p>
+    <div class="bhd"><h2>Today's unusual aircraft</h2><button id="rareClose" class="go">Done</button></div>
+    <p class="note">Rare types, military aircraft, helicopters, gliders, balloons and emergencies seen today, newest first. The list clears at midnight.</p>
     <div id="rareList"></div>
   </div></div>
   <div class="set" id="set"><div class="box">
     <div class="bhd"><h2>Radar settings</h2><button id="close" class="go">Done</button></div>
     <p class="sec">Centre on a place</p>
-    <div class="row"><input id="q" placeholder="Postcode, town or city anywhere" autocomplete="off"><button class="go" id="find">Find</button></div>
+    <div class="row"><input id="q" placeholder="Postcode, town or city anywhere" autocomplete="off"><button class="go" id="find">Find</button><button id="here">Use this tablet's location</button></div>
     <div class="msg" id="msg"></div>
     <div class="opts" id="hits"></div>
     <p class="sec">Or pick an airport</p>
@@ -329,7 +333,7 @@ function logPlane(a, p) {
     r.type = inf.type || r.type || TYPES[typeOf(a)] || typeOf(a) || "";
     r.who = inf.airline || inf.owner || r.who || "";
     if (leg) r.route = leg[0] + " → " + leg[1];
-    if (inf.photo) r.photo = inf.photo;
+    if (inf.photo) { r.photo = inf.photo; r.photoBy = inf.photoBy || ""; }
     if (d != null && (r.near == null || d < r.near)) { r.near = Math.round(d * 10) / 10; r.dir = dirOf(Math.atan2(p.x, p.y) * 180 / Math.PI); r.nearAlt = alt || r.nearAlt; }
     if (alt > 0 && (!r.low || alt < r.low)) r.low = alt;
     if (!r.place) r.place = spot.name || "";
@@ -345,7 +349,7 @@ function drawRareList() {
       r.near != null ? ["Closest", r.near.toFixed(1) + " miles " + (r.dir || "") + (r.nearAlt ? " at " + fmt(r.nearAlt) + " ft" : "")] : null,
       r.low ? ["Lowest", fmt(r.low) + " ft"] : null, r.place ? ["Seen from", r.place] : null
     ].filter(Boolean);
-    return '<div class="rc">' + (r.photo ? '<div class="rp" style="background-image:url(\'' + esc(r.photo) + '\')"></div>' : "") +
+    return '<div class="rc">' + (r.photo ? '<div class="rp" style="background-image:url(\'' + esc(r.photo) + '\')">' + (r.photoBy ? "<i>© " + esc(r.photoBy) + " · Planespotters.net</i>" : "") + "</div>" : "") +
       '<div class="rt"><p class="rw">' + esc(when) + '</p><h3>' + esc(r.why || r.txt) + '</h3><dl>' +
       facts.map(f => "<dt>" + f[0] + "</dt><dd>" + esc(f[1]) + "</dd>").join("") + "</dl></div></div>";
   }).join("") : '<p class="note">Nothing unusual yet today.</p>';
@@ -354,9 +358,9 @@ function drawToday() {
   $("tCount").textContent = Object.keys(day.seen).length;
   $("tHigh").innerHTML = day.high ? fmt(day.high) + " ft <i>" + esc(day.highWho) + "</i>" : "–";
   $("tLow").innerHTML = day.low ? fmt(day.low) + " ft <i>" + esc(day.lowWho) + "</i>" : "–";
-  $("rare").innerHTML = day.rare.length ? day.rare.slice(0, 2).map((r, i) => '<div class="tl rare"><span>Rare ' + esc(r.t) + "</span><b>" + esc(r.why ? r.why + (r.cs ? " · " + r.cs : "") : r.txt) + "</b>" +
+  $("rare").innerHTML = day.rare.length ? day.rare.slice(0, 2).map((r, i) => '<div class="tl rare"><span>Unusual ' + esc(r.t) + "</span><b>" + esc(r.why ? r.why + (r.cs ? " · " + r.cs : "") : r.txt) + "</b>" +
       (i ? "" : '<em>' + (day.rare.length > 1 ? "All " + day.rare.length : "More") + " &rsaquo;</em>") + "</div>").join("")
-    : '<div class="tl rare"><span>Rare</span><b><i>Nothing unusual yet</i></b></div>';
+    : '<div class="tl rare"><span>Unusual</span><b><i>Nothing yet today</i></b></div>';
   if (rareEl.classList.contains("on")) drawRareList();
   store("radarDay", day);
 }
@@ -412,6 +416,12 @@ function lookup(a) {
         airline: fr.airline ? fr.airline.name : "",
         from: ap(fr.origin), to: ap(fr.destination), via: ap(fr.midpoint)
       };
+      // No photo from adsbdb: try Planespotters (shown with the photographer's credit and a link, as they ask)
+      if (!info[key].photo) getJ("https://api.planespotters.net/pub/photos/hex/" + a.hex).then(ps => {
+        const ph = ps && ps.photos && ps.photos[0]; if (!ph || !info[key]) return;
+        info[key].photo = (ph.thumbnail_large || ph.thumbnail || {}).src || ""; info[key].photoBy = ph.photographer || ""; info[key].photoLink = ph.link || "";
+        store("radarInfo3", info); lastPanel = "";
+      });
       const keys = Object.keys(info); if (keys.length > 400) keys.slice(0, 100).forEach(k => delete info[k]);
       store("radarInfo3", info);
       lastPanel = "";
@@ -461,7 +471,7 @@ function drawPanel(now) {
   const climb = a.baro_rate > 300 ? "· climbing" : a.baro_rate < -300 ? "· descending" : "";
   const dir = dirOf(Math.atan2(x, y) * 180 / Math.PI);
   const look = d < 0.5 ? "<b>Right overhead!</b>" : "<small>Where to look from " + esc(spot.name || "here") + "</small><b>" + esc(dir.charAt(0).toUpperCase() + dir.slice(1)) + "</b>";
-  const pic = inf.photo ? '<div class="pic" style="background-image:url(\'' + esc(inf.photo) + '\')"></div>'
+  const pic = inf.photo ? '<div class="pic" style="background-image:url(\'' + esc(inf.photo) + '\')">' + (inf.photoBy ? '<a href="' + esc(inf.photoLink || "https://www.planespotters.net") + '" target="_blank" rel="noopener">© ' + esc(inf.photoBy) + " · Planespotters.net</a>" : "") + '</div>'
     : '';  // no photo: show nothing rather than a generic drawing
   const picked = performance.now() < manualUntil;
   $("nowLbl").textContent = picked ? "The plane you picked" : "Nearest to " + (spot.name || "you") + " now"; $("back").classList.toggle("on", picked);
@@ -473,11 +483,11 @@ function drawPanel(now) {
 }
 function showSpecial() {
   const sp = planes.filter(p => specialReason(p.a) && Math.hypot(p.x, p.y) <= RANGE + 5).sort((m, n) => Math.hypot(m.x, m.y) - Math.hypot(n.x, n.y))[0];
-  if (!sp) { $("sp").className = "card special off"; $("spHead").textContent = "No special visitors right now"; $("spTxt").textContent = "Rare and military aircraft will appear here"; return; }
+  if (!sp) { $("sp").className = "card special off"; $("spHead").textContent = "No unusual aircraft right now"; $("spTxt").textContent = "Rare types, military, helicopters and gliders show here"; return; }
   const a = sp.a, d = Math.hypot(sp.x, sp.y);
   $("sp").className = "card special";
-  $("spHead").textContent = "Special visitor · " + specialReason(a);
-  $("spTxt").textContent = ((a.flight || "").trim() || a.r || "") + " · " + d.toFixed(0) + " miles " + dirOf(Math.atan2(sp.x, sp.y) * 180 / Math.PI) + (typeof a.alt_baro === "number" ? " · " + fmt(a.alt_baro) + " ft" : "");
+  $("spHead").textContent = specialReason(a);
+  $("spTxt").textContent = "Unusual · " + ((a.flight || "").trim() || a.r || "") + " · " + d.toFixed(0) + " miles " + dirOf(Math.atan2(sp.x, sp.y) * 180 / Math.PI) + (typeof a.alt_baro === "number" ? " · " + fmt(a.alt_baro) + " ft" : "");
 }
 
 // ---------- Radar drawing ----------
@@ -538,7 +548,7 @@ function frame(now) {
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = big === 2 ? 3 : 2; ctx.beginPath(); ctx.moveTo(x - 8, y + 5); ctx.lineTo(x + 8, y - 5); ctx.stroke();
     ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.font = (big === 2 ? "700 18px" : "16px") + ' "Atkinson Hyperlegible",sans-serif'; ctx.fillText(n, x + 11, y + 1); });
   ctx.fillStyle = "#ffd27a"; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
-  ctx.textAlign = "left"; ctx.font = '700 18px "Atkinson Hyperlegible",sans-serif'; ctx.textAlign = "right"; ctx.fillText("Home", cx - 11, cy + 18); ctx.textAlign = "left";
+  ctx.textAlign = "left"; ctx.font = '700 18px "Atkinson Hyperlegible",sans-serif'; ctx.textAlign = "right"; ctx.textAlign = "left";
   ctx.shadowBlur = 0;
   const ang = (sweep - 90) * Math.PI / 180;
   if (ctx.createConicGradient) { const g = ctx.createConicGradient(ang - 0.9, cx, cy); g.addColorStop(0, "rgba(125,255,168,0)"); g.addColorStop(.143, "rgba(125,255,168,.2)"); g.addColorStop(.1435, "rgba(125,255,168,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); }
@@ -629,6 +639,24 @@ function useSpot(p) {
   store("radarSpot", spot); showPlace(); planes = []; featured = null; lastPanel = ""; pickAirports(); drawMap(); poll(); weather();
   $("msg").textContent = ""; $("hits").innerHTML = '<button class="on">Now centred on ' + esc(spot.name) + "</button>";
 }
+// Use the tablet's own location (Android uses Wi-Fi/GPS; asks permission the first time). Rounded to about 1 km like everything else.
+function useHere() {
+  if (!navigator.geolocation) { $("msg").textContent = "This tablet can't share its location."; return; }
+  $("msg").textContent = "Finding this tablet's location…"; $("hits").innerHTML = "";
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const lat = pos.coords.latitude, lon = pos.coords.longitude;
+    let name = "";
+    try {  // UK: name it by postcode district and town, e.g. "SO45 · Hythe"
+      const j = await (await fetch("https://api.postcodes.io/postcodes?lon=" + lon.toFixed(3) + "&lat=" + lat.toFixed(3) + "&limit=1")).json();
+      const r = j && j.result && j.result[0];
+      if (r) name = r.outcode + (r.admin_ward || r.parish ? " · " + String(r.parish || r.admin_ward).replace(/, unparished area$/i, "") : "");
+    } catch (e) {}
+    useSpot({ lat, lon, name: name || "This tablet's location" });
+  }, err => {
+    $("msg").textContent = err.code === 1 ? "Location permission was refused. Allow it for this page in Chrome's site settings, or search for a place instead."
+      : "Couldn't get a location fix just now. Check Location is switched on in the tablet's settings, or search for a place instead.";
+  }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
+}
 async function find() {
   const q = $("q").value.trim(); if (!q) return;
   $("msg").textContent = "Searching…"; $("hits").innerHTML = "";
@@ -668,6 +696,7 @@ $("loc").addEventListener("click", openSet);
 $("back").addEventListener("click", e => { e.stopPropagation(); backToNearest(); });
 $("find").addEventListener("click", find);
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") find(); });
+$("here").addEventListener("click", useHere);
 $("close").addEventListener("click", () => setEl.classList.remove("on"));
 $("rare").addEventListener("click", () => { if (!day.rare.length) return; drawRareList(); rareEl.classList.add("on"); });
 $("rareClose").addEventListener("click", () => rareEl.classList.remove("on"));
