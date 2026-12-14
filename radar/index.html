@@ -43,7 +43,8 @@ body.night .stage{filter:brightness(.45)}
 .pic svg{width:80%;height:80%}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .nums div{background:#0f1d1f;border-radius:14px;padding:4px 12px}
-.nums b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+body.portrait .nums div{padding:4px 10px}
 .nums span{font-size:17px;color:var(--mute)}
 .where{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;margin-top:6px;white-space:nowrap}
 .where small{flex-basis:100%;font-size:18px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;line-height:1.2}
@@ -498,6 +499,8 @@ function drawPanel(now) {
     '<div class="nums"><div><b>' + alt + '</b><span>height, feet</span></div><div><b>' + fmt((a.gs || 0) * KT2MPH) + '</b><span>speed, mph</span></div><div><b>' + d.toFixed(1) + '</b><span>miles away</span></div></div>' +
     '<div class="where">' + look + (climb ? "<i>" + climb + "</i>" : "") + "</div>";
   const rt = document.querySelector("#nowBody .route");
+  // Shrink any figure that doesn't fit its box (e.g. "10,575" in portrait)
+  document.querySelectorAll("#nowBody .nums b").forEach(b => { b.style.fontSize = ""; let fs = parseFloat(getComputedStyle(b).fontSize); while (b.scrollWidth > b.clientWidth + 1 && fs > 18) { fs -= 1; b.style.fontSize = fs + "px"; } });
   if (rt) { let fs = document.body.classList.contains("portrait") ? 28 : 34; rt.style.fontSize = fs + "px"; while (rt.scrollWidth > rt.clientWidth + 1 && fs > 20) { fs -= 2; rt.style.fontSize = fs + "px"; } }
 }
 function showSpecial() {
@@ -716,6 +719,7 @@ setInterval(() => {
   if (next) lookup(next.a);
 }, 1500);
 
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastPanel = ""; });  // re-measure once the web font arrives
 addEventListener("resize", fit); addEventListener("orientationchange", () => setTimeout(fit, 300)); fit(); tick(); drawToday(); weather(); poll(); checkVersion();
 setInterval(tick, 10000); setInterval(poll, POLL_MS); setInterval(weather, 15 * 60000); setInterval(checkVersion, 15 * 60000);
 requestAnimationFrame(frame);
