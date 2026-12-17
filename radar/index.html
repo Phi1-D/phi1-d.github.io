@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e1a1c;--panel:#182a2c;--line:#2d4846;--ph:#86ffb0;--ink:#ffffff;--mute:#c6d6d1;--hot:#ff7a59}
+:root{--bg:#0e1a1c;--panel:#182a2c;--line:#2d4846;--ph:#86ffb0;--ink:#ffffff;--mute:#c6d6d1;--hot:#ffb547}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#050a0b;overflow:hidden;-webkit-user-select:none;user-select:none}
 body{color:var(--ink);font:20px/1.3 "Atkinson Hyperlegible",Roboto,sans-serif}
@@ -51,12 +51,12 @@ body.portrait .nums div{padding:4px 10px}
 .where b{font-size:26px;color:var(--ph);flex:none}
 .where i{font-style:normal;font-size:19px;color:var(--mute);flex:none}
 .empty{font-size:24px;color:var(--mute);padding:40px 0;text-align:center}
-.special{background:linear-gradient(90deg,#4a2219,#33201b);border-color:#8a4230;display:flex;gap:14px;align-items:center;padding:10px 18px}
+.special{background:linear-gradient(90deg,#3a2e15,#28261a);border-color:#7d6328;display:flex;gap:14px;align-items:center;padding:10px 18px}
 .special.off{background:var(--panel);border-color:var(--line)}
 .special .dot{width:18px;height:18px;border-radius:50%;background:var(--hot);animation:ping 1.8s infinite;flex:none}
 .special.off .dot{background:#3b4a48;animation:none}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,122,89,.7)}70%{box-shadow:0 0 0 14px rgba(255,122,89,0)}100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}}
-.special b{color:#ffb39f;font-size:24px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,181,71,.6)}70%{box-shadow:0 0 0 14px rgba(255,181,71,0)}100%{box-shadow:0 0 0 0 rgba(255,181,71,0)}}
+.special b{color:#ffd58a;font-size:24px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .special span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .special>div:last-child{min-width:0;flex:1}
 .special.off b{color:var(--ink);font-size:20px;font-weight:600}
@@ -70,7 +70,7 @@ body.portrait .nums div{padding:4px 10px}
 .tl span{color:var(--mute);flex:none;min-width:150px;font-variant-numeric:tabular-nums}
 .tl b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .tl b i{font-style:normal;font-weight:400;color:var(--mute)}
-.tl.rare span{color:#ffb39f}
+.tl.rare span{color:#ffd58a}
 .tl.rare{cursor:pointer}
 .tl.rare b{flex:1}
 .tl em{font-style:normal;font-size:18px;font-weight:700;color:var(--ph);flex:none;white-space:nowrap}
@@ -78,7 +78,7 @@ body.portrait .nums div{padding:4px 10px}
 .rp{flex:none;width:220px;height:140px;border-radius:12px;background:transparent center/contain no-repeat;position:relative}
 .rp i{position:absolute;right:0;bottom:0;font-style:normal;font-size:12px;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:6px}
 .rt{flex:1}
-.rw{margin:0;font-size:17px;color:#ffb39f}
+.rw{margin:0;font-size:17px;color:#ffd58a}
 .rt h3{margin:2px 0 6px;font-size:26px}
 .rt dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:0;font-size:19px}
 .rt dt{color:var(--mute)}
@@ -382,7 +382,7 @@ function drawToday() {
   day.used = Date.now(); days[placeKey()] = day;
   const ks = Object.keys(days); if (ks.length > 12) ks.sort((m, n) => (days[m].used || 0) - (days[n].used || 0)).slice(0, ks.length - 12).forEach(k => delete days[k]);
   store("radarDays", days);
-  $("todayLbl").textContent = "Today so far over " + (spot.name || "here");
+  $("todayLbl").textContent = "Today so far";
 }
 
 // ---------- Aircraft data ----------
@@ -490,7 +490,7 @@ function drawPanel(now) {
   const alt = altN == null ? "–" : fmt(altN);
   const climb = a.baro_rate > 300 ? "· climbing" : a.baro_rate < -300 ? "· descending" : "";
   const dir = dirOf(Math.atan2(x, y) * 180 / Math.PI);
-  const look = d < 0.5 ? "<b>Right overhead!</b>" : "<small>Where to look from " + esc(spot.name || "here") + "</small><b>" + esc(dir.charAt(0).toUpperCase() + dir.slice(1)) + "</b>";
+  const look = d < 0.5 ? "<b>Right overhead!</b>" : "<small>Where to look</small><b>" + esc(dir.charAt(0).toUpperCase() + dir.slice(1)) + "</b>";
   const pic = inf.photo ? '<div class="pic" style="background-image:url(\'' + esc(inf.photo) + '\')">' + (inf.photoBy ? '<a href="' + esc(inf.photoLink || "https://www.planespotters.net") + '" target="_blank" rel="noopener">© ' + esc(inf.photoBy) + " · Planespotters.net</a>" : "") + '</div>'
     : '';  // no photo: show nothing rather than a generic drawing
   const picked = performance.now() < manualUntil;
@@ -582,7 +582,7 @@ function frame(now) {
     const brg = ((Math.atan2(mx, my) * 180 / Math.PI) + 360) % 360;
     if ((sweep - brg + 360) % 360 < 6) p.lit = 1; p.lit = Math.max(.5, (p.lit || .5) - dt * .25);
     const [x, y] = px(mx, my); p.sx = x; p.sy = y;
-    const sp = !!specialReason(p.a), col = sp ? "255,122,89" : "125,255,168", h = (p.a.track || 0) * Math.PI / 180;
+    const sp = !!specialReason(p.a), col = sp ? "255,181,71" : "125,255,168", h = (p.a.track || 0) * Math.PI / 180;
     const [tx, ty] = px(mx - Math.sin(h) * 1.5, my - Math.cos(h) * 1.5);
     ctx.strokeStyle = "rgba(" + col + ",.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
     ctx.save(); ctx.translate(x, y); ctx.rotate(h); ctx.scale(1.25, 1.25); ctx.fillStyle = "rgba(" + col + "," + Math.max(.8, p.lit) + ")"; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.lineWidth = 1.5;
@@ -596,7 +596,7 @@ function frame(now) {
     } else { ctx.beginPath();
     [[0,-12],[2.4,-3],[11,2],[11,5],[2.4,2.2],[1.8,8],[5,11],[5,12.5],[0,11.5],[-5,12.5],[-5,11],[-1.8,8],[-2.4,2.2],[-11,5],[-11,2],[-2.4,-3]].forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b));
     ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
-    if (p.a.hex === featured) { ctx.strokeStyle = "#ffd27a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 19, 0, Math.PI * 2); ctx.stroke(); }
+    if (p.a.hex === featured) { ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 19, 0, Math.PI * 2); ctx.stroke(); }
     if (!labelled.has(p.a.hex) && p.a.hex !== featured && !sp) return;
     // Label: try a few spots around the plane so labels don't sit on top of each other
     const name = (p.a.flight || "").trim() || p.a.r || "", altTxt = typeof p.a.alt_baro === "number" ? fmt(Math.round(p.a.alt_baro / 100) * 100) + " ft" : "";
@@ -606,7 +606,7 @@ function frame(now) {
     for (const [ox, oy] of spots) { const bx = x + ox, by = y + oy - 16; if (!boxes.some(b => bx < b[0] + b[2] && bx + lw > b[0] && by < b[1] + 42 && by + 42 > b[1])) { lx = bx; ly = y + oy; break; } }
     boxes.push([lx, ly - 16, lw]);
     ctx.shadowColor = "rgba(0,0,0,.95)"; ctx.shadowBlur = 5;
-    ctx.textAlign = "left"; ctx.fillStyle = sp ? "#ffc2b2" : "#ffffff";
+    ctx.textAlign = "left"; ctx.fillStyle = sp ? "#ffe0a3" : "#ffffff";
     ctx.fillText(name, lx, ly);
     ctx.font = '700 17px "Atkinson Hyperlegible",sans-serif'; ctx.fillStyle = "rgb(" + col + ")";
     ctx.fillText(altTxt, lx, ly + 20); ctx.shadowBlur = 0;
