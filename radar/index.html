@@ -203,7 +203,7 @@ body.portrait .date{font-size:14px}
 {
 // ---------- Settings ----------
 const RELAY = "https://dads-radar.daleyphilip.workers.dev/";
-const GRELAY = "";  // Google Apps Script relay (preferred; Cloudflare is now blocked by the networks)
+const GRELAY = "https://script.google.com/macros/s/AKfycbyMMPgo258PrmT_iwiBF3krEqkUF0wKeXGpZqaGMyIES9yGhv89pAk8h4eOyztbgb8eKg/exec";  // Google Apps Script relay (preferred; Cloudflare is now blocked by the networks)
 const PLACES = {  // add "#coventry" to the address to test from Coventry
   home: { lat: 50.86, lon: -1.40, name: "Hythe" },
   coventry: { lat: 52.41, lon: -1.47, name: "Coventry (test)" }
@@ -398,7 +398,7 @@ const DIRECT = [
 let directOk = -1;  // index of a direct source that worked last time
 async function getAircraft() {
   const la = spot.lat.toFixed(2), lo = spot.lon.toFixed(2), rr = Math.min(50, Math.round(RANGE * 0.87 + 8));
-  const go = async u => { const r = await fetch(u, { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined }); if (!r.ok) throw new Error(r.status); const j = await r.json(); if (j.error) throw new Error(502); return { ac: j.ac || j.aircraft || [] }; };
+  const go = async u => { const r = await fetch(u, { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }); if (!r.ok) throw new Error(r.status); const j = await r.json(); if (j.error) throw new Error(502); return { ac: j.ac || j.aircraft || [] }; };
   if (directOk >= 0) { try { return await go(DIRECT[directOk](la, lo, rr)); } catch (e) { directOk = -1; } }
   let err;
   for (const base of [GRELAY, RELAY]) { if (!base) continue; try { return await go(base + (base.includes("?") ? "&" : "?") + "lat=" + la + "&lon=" + lo + "&r=" + rr); } catch (e) { err = e; } }
