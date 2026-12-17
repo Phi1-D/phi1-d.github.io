@@ -140,6 +140,9 @@ body.portrait .top{gap:14px;padding:0 2px}
 body.portrait .brand{gap:8px}
 body.portrait .brand svg{width:44px;height:44px}
 body.portrait .brand b{font-size:32px}
+.brand b,.date,.wx span{white-space:nowrap}
+.wx i{font-style:normal}
+body.portrait .wx .vis{display:none}
 body.portrait .wx b{font-size:28px}
 body.portrait .wx span{font-size:14px;max-width:210px}
 body.portrait .clk{padding-left:14px;gap:8px}
@@ -629,7 +632,7 @@ function tick() {
   try { if (spot.tz) { const o = { hour: "2-digit", minute: "2-digit", hour12: false }; const there = n.toLocaleTimeString("en-GB", Object.assign({ timeZone: spot.tz }, o)), here = n.toLocaleTimeString("en-GB", o);
     if (there !== here) { const dd = n.toLocaleDateString("en-GB", { timeZone: spot.tz, weekday: "short" }), hd = n.toLocaleDateString("en-GB", { weekday: "short" }); lt = "· " + there + (dd !== hd ? " " + dd : "") + " local"; } } } catch (e) {}
   $("ltime").textContent = lt;
-  $("dt").innerHTML = n.toLocaleDateString("en-GB", { weekday: "long" }) + "<br>" + n.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  $("dt").innerHTML = n.toLocaleDateString("en-GB", { weekday: "long" }) + "<br>" + n.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 async function weather() {
   try {
@@ -638,7 +641,7 @@ async function weather() {
     const c = j.current, from = DIRS[Math.round(c.wind_direction_10m / 45) % 8].replace("north", "N").replace("south", "S").replace("east", "E").replace("west", "W").replace("-", "");
     $("wxT").textContent = Math.round(c.temperature_2m) + "°";
     const vis = c.visibility >= 10000 ? "Good visibility" : c.visibility >= 4000 ? "Moderate visibility" : "Poor visibility";
-    $("wxD").innerHTML = "Wind " + esc(from) + " " + Math.round(c.wind_speed_10m) + " mph<br>" + vis + " · " + (c.cloud_cover > 80 ? "cloudy" : c.cloud_cover > 40 ? "some cloud" : "clear skies");
+    $("wxD").innerHTML = "Wind " + esc(from) + " " + Math.round(c.wind_speed_10m) + " mph<br><i class=\"vis\">" + vis + " · </i>" + (c.cloud_cover > 80 ? "Cloudy" : c.cloud_cover > 40 ? "Some cloud" : "Clear skies");
   } catch (e) {}
 }
 
