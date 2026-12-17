@@ -148,6 +148,8 @@ body.portrait .wx span{font-size:14px;max-width:210px}
 body.portrait .clk{padding-left:14px;gap:8px}
 body.portrait .clock{font-size:38px}
 body.portrait .date{font-size:14px}
+.spin{display:block;width:38px;height:38px;margin:0 auto 14px;border:4px solid var(--line);border-top-color:var(--ph);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -497,7 +499,17 @@ function routeLeg(a, inf) {
 }
 function drawPanel(now) {
   const p = planes.find(q => q.a.hex === featured);
-  if (!p) { if (lastPanel !== "none") { $("nowLbl").textContent = "Nearest to location"; $("back").classList.remove("on"); $("nowBody").innerHTML = '<div class="empty">The sky is quiet right now</div>'; lastPanel = "none"; } return; }
+  if (!p) {
+    // Only call the sky quiet once data has actually arrived; otherwise say we're still looking
+    const st = !lastOk ? "load" : Date.now() - lastOk > 30000 ? "lost" : "quiet";
+    if (lastPanel !== "none" + st) {
+      $("nowLbl").textContent = "Nearest to location"; $("back").classList.remove("on");
+      $("nowBody").innerHTML = st === "quiet" ? '<div class="empty">The sky is quiet right now</div>'
+        : '<div class="empty"><span class="spin"></span>' + (st === "load" ? "Looking for aircraft…" : "Reconnecting to the radar…") + '</div>';
+      lastPanel = "none" + st;
+    }
+    return;
+  }
   const a = p.a, [x, y] = pos(p, now), d = Math.hypot(x, y), inf = lookup(a) || {};
   const key = a.hex + "|" + d.toFixed(1) + "|" + (inf.type || "") + (inf.from ? inf.from.n : "");
   if (key === lastPanel) return; lastPanel = key;
@@ -682,7 +694,7 @@ function markRange() { [...$("ranges").querySelectorAll("button")].forEach(b => 
 function useSpot(p) {
   spot = { lat: Math.round(p.lat * 100) / 100, lon: Math.round(p.lon * 100) / 100, name: p.name };  // about 1 km: close enough, and private
   COSL = Math.cos(spot.lat * Math.PI / 180);
-  store("radarSpot", spot); switchDay(); showPlace(); planes = []; featured = null; lastPanel = ""; pickAirports(); drawMap(); poll(); weather();
+  store("radarSpot", spot); switchDay(); showPlace(); planes = []; featured = null; lastOk = 0; lastPanel = ""; pickAirports(); drawMap(); poll(); weather();
   $("msg").textContent = ""; $("hits").innerHTML = '<button class="on">Now centred on ' + esc(spot.name) + "</button>";
 }
 async function find() {
