@@ -389,14 +389,27 @@ function drawToday() {
 }
 
 // ---------- Aircraft data ----------
+// Ask the relay first; if it fails, try the networks directly from the tablet (works where they allow it)
+const DIRECT = [
+  (la, lo, r) => "https://api.adsb.lol/v2/point/" + la + "/" + lo + "/" + r,
+  (la, lo, r) => "https://opendata.adsb.fi/api/v2/lat/" + la + "/lon/" + lo + "/dist/" + r
+];
+let directOk = -1;  // index of a direct source that worked last time
+async function getAircraft() {
+  const la = spot.lat.toFixed(2), lo = spot.lon.toFixed(2), rr = Math.min(50, Math.round(RANGE * 0.87 + 8));
+  const go = async u => { const r = await fetch(u, { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined }); if (!r.ok) throw new Error(r.status); const j = await r.json(); return { ac: j.ac || j.aircraft || [] }; };
+  if (directOk >= 0) { try { return await go(DIRECT[directOk](la, lo, rr)); } catch (e) { directOk = -1; } }
+  let err;
+  try { return await go(RELAY + "?lat=" + la + "&lon=" + lo + "&r=" + rr); } catch (e) { err = e; }
+  for (let i = 0; i < DIRECT.length; i++) { try { const j = await go(DIRECT[i](la, lo, rr)); directOk = i; return j; } catch (e) {} }
+  throw err;
+}
 let planes = [], lastOk = 0, featured = null, manualUntil = 0, polling = false, lastErr = "";
 async function poll() {
   // One request at a time, each given up after 7 s: a hung request must never block the ones after it
   if (polling) return; polling = true;
   try {
-    const r = await fetch(RELAY + "?lat=" + spot.lat.toFixed(2) + "&lon=" + spot.lon.toFixed(2) + "&r=" + Math.min(50, Math.round(RANGE * 0.87 + 8)), { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined });
-    if (!r.ok) throw new Error(r.status);
-    const j = await r.json();
+    const j = await getAircraft();
     const now = performance.now();
     planes = (j.ac || []).filter(a => typeof a.lat === "number" && a.alt_baro !== "ground").map(a => {
       const [x, y] = toMiles(a.lat, a.lon);
