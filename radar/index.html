@@ -477,7 +477,7 @@ function routeLeg(a, inf) {
 }
 function drawPanel(now) {
   const p = planes.find(q => q.a.hex === featured);
-  if (!p) { if (lastPanel !== "none") { $("nowLbl").textContent = "Nearest to " + (spot.name || "you") + " now"; $("back").classList.remove("on"); $("nowBody").innerHTML = '<div class="empty">The sky is quiet right now</div>'; lastPanel = "none"; } return; }
+  if (!p) { if (lastPanel !== "none") { $("nowLbl").textContent = "Nearest to location"; $("back").classList.remove("on"); $("nowBody").innerHTML = '<div class="empty">The sky is quiet right now</div>'; lastPanel = "none"; } return; }
   const a = p.a, [x, y] = pos(p, now), d = Math.hypot(x, y), inf = lookup(a) || {};
   const key = a.hex + "|" + d.toFixed(1) + "|" + (inf.type || "") + (inf.from ? inf.from.n : "");
   if (key === lastPanel) return; lastPanel = key;
@@ -494,7 +494,7 @@ function drawPanel(now) {
   const pic = inf.photo ? '<div class="pic" style="background-image:url(\'' + esc(inf.photo) + '\')">' + (inf.photoBy ? '<a href="' + esc(inf.photoLink || "https://www.planespotters.net") + '" target="_blank" rel="noopener">© ' + esc(inf.photoBy) + " · Planespotters.net</a>" : "") + '</div>'
     : '';  // no photo: show nothing rather than a generic drawing
   const picked = performance.now() < manualUntil;
-  $("nowLbl").textContent = picked ? "The plane you picked" : "Nearest to " + (spot.name || "you") + " now"; $("back").classList.toggle("on", picked);
+  $("nowLbl").textContent = picked ? "The plane you picked" : "Nearest to location"; $("back").classList.toggle("on", picked);
   $("nowBody").innerHTML = '<div class="air">' + esc(who ? who + " · " + cs : cs) + '</div><div class="route">' + route + '</div><div class="type">' + esc(type || "\u00a0") + "</div>" + pic +
     '<div class="nums"><div><b>' + alt + '</b><span>height, feet</span></div><div><b>' + fmt((a.gs || 0) * KT2MPH) + '</b><span>speed, mph</span></div><div><b>' + d.toFixed(1) + '</b><span>miles away</span></div></div>' +
     '<div class="where">' + look + (climb ? "<i>" + climb + "</i>" : "") + "</div>";
