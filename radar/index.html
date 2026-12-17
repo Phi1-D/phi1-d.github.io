@@ -184,7 +184,7 @@ body.portrait .date{font-size:14px}
     <div id="rareList"></div>
   </div></div>
   <div class="set" id="set"><div class="box">
-    <div class="bhd"><h2>Radar settings</h2><button id="close" class="go">Done</button></div>
+    <div class="bhd"><h2>Radar settings <small style="font-size:14px;font-weight:400;color:var(--mute)">version 17 Dec 23:30</small></h2><button id="close" class="go">Done</button></div>
     <p class="sec">Centre on a place</p>
     <div class="row"><input id="q" placeholder="Postcode, town or city anywhere" autocomplete="off"><button class="go" id="find">Find</button></div>
     <div class="msg" id="msg"></div>
@@ -403,7 +403,9 @@ async function getAircraft() {
   const go = async u => { const r = await fetch(u, { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }); if (!r.ok) throw new Error(r.status); const j = await r.json(); if (j.error) throw new Error(502); return { ac: j.ac || j.aircraft || [] }; };
   if (directOk >= 0) { try { return await go(DIRECT[directOk](la, lo, rr)); } catch (e) { directOk = -1; } }
   let err;
-  for (const base of [GRELAY, RELAY]) { if (!base) continue; try { return await go(base + (base.includes("?") ? "&" : "?") + "lat=" + la + "&lon=" + lo + "&r=" + rr); } catch (e) { err = e; } }
+  const why = [];
+  for (const [tag, base] of [["G", GRELAY], ["CF", RELAY]]) { if (!base) continue; try { return await go(base + (base.includes("?") ? "&" : "?") + "lat=" + la + "&lon=" + lo + "&r=" + rr); } catch (e) { why.push(tag + " " + (e.name === "TimeoutError" ? "timeout" : /^\d+$/.test(e.message) ? e.message : "blocked")); } }
+  err = new Error(why.join(", "));
   for (let i = 0; i < DIRECT.length; i++) { try { const j = await go(DIRECT[i](la, lo, rr)); directOk = i; return j; } catch (e) {} }
   throw err;
 }
@@ -424,7 +426,7 @@ async function poll() {
     $("signal").textContent = planes.filter(p => Math.hypot(p.x, p.y) <= RANGE).length + " aircraft in range · live";
     $("signal").className = "signal";
   } catch (e) {
-    lastErr = e && e.name === "TimeoutError" ? "timeout" : e && /^\d+$/.test(e.message) ? e.message : navigator.onLine === false ? "offline" : "no reply";
+    lastErr = navigator.onLine === false ? "offline" : (e && e.message) || "no reply";
     if (Date.now() - lastOk > 60000) { $("signal").textContent = "Radar signal lost · retrying (" + lastErr + ")"; $("signal").className = "signal bad"; }
   } finally { polling = false; }
   pickFeatured(); showSpecial();
