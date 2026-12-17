@@ -150,6 +150,49 @@ body.portrait .clock{font-size:38px}
 body.portrait .date{font-size:14px}
 .spin{display:block;width:38px;height:38px;margin:0 auto 14px;border:4px solid var(--line);border-top-color:var(--ph);border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.sbox{width:1180px;padding:22px 28px 18px;background:#132224}
+.stitle{display:flex;align-items:center;gap:12px}
+.stitle h2{font-size:32px}
+.stitle small{font-size:15px;color:var(--mute);margin-left:6px}
+.srow{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:12px}
+.scard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 18px 16px;margin-top:16px}
+.srow .scard{margin-top:0}
+.box .scard .sec{margin:0 0 2px;font-size:15px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ph)}
+.now{margin:0 0 10px;font-size:18px;color:var(--mute)}
+.now b{color:var(--ink)}
+.box .seg{gap:8px;margin:0}
+.box .seg{flex-wrap:nowrap}
+.box .seg button{min-width:0;flex:1;padding:10px 0}
+.box .seg input{width:96px;flex:none}
+.tabs{display:flex;gap:6px;background:#0f1d1f;border:1px solid var(--line);border-radius:14px;padding:5px;margin:8px 0 8px}
+.box .tabs button{flex:1;border:0;background:transparent;color:var(--mute);font-size:18px;padding:9px 10px;border-radius:10px}
+.box .tabs button.on{background:#25403d;color:var(--ink);font-weight:700}
+.pdesc{margin:0 0 10px;font-size:16px;color:var(--mute);min-height:20px}
+.pgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.box .pgrid button{padding:0;border-radius:14px;overflow:hidden;text-align:left;background:#0f1d1f;border:2px solid var(--line);display:flex;flex-direction:column}
+.box .pgrid button.on{border-color:var(--ph);box-shadow:0 0 0 2px rgba(134,255,176,.25)}
+.pimg{height:80px;background:#0b1416 center/cover no-repeat;position:relative}
+.pimg i{position:absolute;left:8px;top:7px;font-style:normal;font-size:13px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 8px}
+.pimg em{position:absolute;right:8px;top:7px;font-style:normal;font-size:13px;font-weight:700;background:var(--ph);color:#06140e;border-radius:999px;padding:2px 8px;display:none}
+.box .pgrid button.on .pimg em{display:block}
+.ptxt{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px;min-height:56px}
+.ptxt b{font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptxt span{font-size:14px;color:var(--mute);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcred{margin:10px 0 0;font-size:12px;color:var(--mute)}
+.gear{font:inherit;width:52px;height:52px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:4px}
+body.portrait .gear{width:44px;height:44px}
+body.portrait .srow{grid-template-columns:1fr}
+body.portrait .pgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+body.portrait .pimg{height:86px}
+body.portrait .box .seg input{padding:12px 8px;width:100px}
+body.portrait .ptxt b{font-size:16px}
+body.portrait .box .tabs button{font-size:16px;padding:12px 6px}
+body.portrait .sbox{padding:24px 24px}
+body.portrait .box .pgrid button{padding:0}
+body.portrait .box .scard .sec{margin:0 0 2px;font-size:15px}
+body.portrait .scard{margin-top:14px}
+body.portrait .srow{gap:14px}
+body.portrait .box .seg button{padding:12px 0}
 </style>
 </head>
 <body>
@@ -158,6 +201,7 @@ body.portrait .date{font-size:14px}
     <div class="brand"><svg width="44" height="44" aria-hidden="true" viewBox="0 0 64 64"><defs><radialGradient id="g" cx="32" cy="32" r="27" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#86ffb0" stop-opacity=".15"/><stop offset="1" stop-color="#86ffb0" stop-opacity=".75"/></radialGradient></defs><circle cx="32" cy="32" r="28" fill="#0f2622" stroke="#3fbf7a" stroke-width="2.5"/><circle cx="32" cy="32" r="18" fill="none" stroke="#2f8f5a" stroke-width="1.6"/><circle cx="32" cy="32" r="8.5" fill="none" stroke="#2f8f5a" stroke-width="1.4"/><path d="M32 32 L32 4.5 A27.5 27.5 0 0 1 55.8 18.3 Z" fill="url(#g)"/><g transform="translate(19 41) rotate(45) scale(.62)" fill="#ff7a59" stroke="#0f2622" stroke-width="1.6" stroke-linejoin="round"><path d="M0 -12 L2.4 -3 L11 2 L11 5 L2.4 2.2 L1.8 8 L5 11 L5 12.5 L0 11.5 L-5 12.5 L-5 11 L-1.8 8 L-2.4 2.2 L-11 5 L-11 2 L-2.4 -3 Z"/></g><g transform="translate(44 15) rotate(-60) scale(.5)" fill="#86ffb0"><path d="M0 -12 L2.4 -3 L11 2 L11 5 L2.4 2.2 L1.8 8 L5 11 L5 12.5 L0 11.5 L-5 12.5 L-5 11 L-1.8 8 L-2.4 2.2 L-11 5 L-11 2 L-2.4 -3 Z"/></g><circle cx="32" cy="32" r="2.6" fill="#ffd27a"/></svg><b>Daley Skywatcher</b></div>
     <div class="wx"><b id="wxT">&ndash;</b><span id="wxD">Weather loading</span></div>
     <div class="clk"><div class="clock" id="clk">--:--</div><div class="date" id="dt"></div></div>
+    <button class="gear" id="gear" aria-label="Settings"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#c6d6d1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg></button>
   </header>
   <section class="scope">
     <div id="map"></div>
@@ -183,21 +227,20 @@ body.portrait .date{font-size:14px}
     <p class="note">Rare types, military aircraft, helicopters, gliders, balloons and emergencies seen today, newest first. The list clears at midnight.</p>
     <div id="rareList"></div>
   </div></div>
-  <div class="set" id="set"><div class="box">
-    <div class="bhd"><h2>Radar settings <small style="font-size:14px;font-weight:400;color:var(--mute)">version 17 Dec 23:30</small></h2><button id="close" class="go">Done</button></div>
-    <p class="sec">Centre on a place</p>
-    <div class="row"><input id="q" placeholder="Postcode, town or city anywhere" autocomplete="off"><button class="go" id="find">Find</button></div>
-    <div class="msg" id="msg"></div>
-    <div class="opts" id="hits"></div>
-    <p class="sec">Or pick an airport</p>
-    <p class="note">Around the UK</p>
-    <div class="opts quick" id="qUK"></div>
-    <p class="note">World's ten busiest in 2025, by passengers (ACI World)</p>
-    <div class="opts quick" id="qWorld"></div>
-    <div>
-      <div><p class="sec">Radar range (miles)</p>
-        <div class="opts" id="ranges"><button data-r="5">5</button><button data-r="10">10</button><button data-r="20">20</button><button data-r="30">30</button><button data-r="50">50</button><input id="rcust" type="number" min="2" max="55" inputmode="numeric" placeholder="Other"></div></div>
+  <div class="set" id="set"><div class="box sbox">
+    <div class="bhd"><div class="stitle"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#86ffb0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg><h2>Settings</h2><small id="ver">version 18 Dec 00:10</small></div><button id="close" class="go">Done</button></div>
+    <div class="srow">
+      <section class="scard sloc"><p class="sec">Location</p><p class="now">Now showing <b id="nowPlace">Hythe</b></p>
+        <div class="row"><input id="q" placeholder="Postcode, town or city anywhere" autocomplete="off"><button class="go" id="find">Find</button></div>
+        <div class="msg" id="msg"></div><div class="opts" id="hits"></div></section>
+      <section class="scard srange"><p class="sec">Radar range</p><p class="now">Miles to the outer ring</p>
+        <div class="opts seg" id="ranges"><button data-r="5">5</button><button data-r="10">10</button><button data-r="20">20</button><button data-r="30">30</button><button data-r="50">50</button><input id="rcust" type="number" min="2" max="55" inputmode="numeric" placeholder="Other"></div></section>
     </div>
+    <section class="scard"><p class="sec">Places to explore</p>
+      <div class="tabs" id="ptabs" role="tablist"></div>
+      <p class="pdesc" id="pdesc"></p>
+      <div class="pgrid" id="pgrid"></div>
+      <p class="pcred">Satellite images © Esri, Maxar, Earthstar Geographics</p></section>
   </div></div>
 </div>
 
@@ -691,7 +734,11 @@ async function checkVersion() {
 
 // ---------- Change location and range on screen ----------
 const setEl = $("set");
-function openSet() { setEl.classList.add("on"); $("msg").textContent = ""; $("hits").innerHTML = ""; markRange(); }
+function openSet() {
+  setEl.classList.add("on"); $("msg").textContent = ""; $("hits").innerHTML = ""; markRange();
+  const cur = PSETS.find(t => t.list.some(p => Math.abs(spot.lat - p[2]) < 0.02 && Math.abs(spot.lon - p[3]) < 0.02)); if (cur) ptab = cur.id;
+  drawPlaces();
+}
 function markRange() { [...$("ranges").querySelectorAll("button")].forEach(b => b.classList.toggle("on", Number(b.dataset.r) === RANGE)); $("rcust").value = [5, 10, 20, 30, 50].includes(RANGE) ? "" : RANGE; }
 function useSpot(p) {
   spot = { lat: Math.round(p.lat * 100) / 100, lon: Math.round(p.lon * 100) / 100, name: p.name };  // about 1 km: close enough, and private
@@ -722,19 +769,38 @@ async function find() {
     [...$("hits").children].forEach(b => b.onclick = () => useSpot(hits[Number(b.dataset.i)]));
   } catch (e) { $("msg").textContent = "No connection. Check the Wi-Fi and try again."; }
 }
-const QUICK_UK = [["LHR","Heathrow"],["LGW","Gatwick"],["MAN","Manchester"],["BHX","Birmingham"],["SOU","Southampton"],["BOH","Bournemouth"],["BZZ","RAF Brize Norton"]];
-const QUICK_WORLD = [["ATL","Atlanta"],["DXB","Dubai"],["HND","Tokyo Haneda"],["DFW","Dallas/Fort Worth"],["PVG","Shanghai Pudong"],["ORD","Chicago O'Hare"],["LHR","London Heathrow"],["IST","Istanbul"],["CAN","Guangzhou"],["DEN","Denver"]];
-function quick(list, el, numbered) {
-  $(el).innerHTML = list.map(([c, n], i) => '<button data-c="' + c + '" data-n="' + esc(n) + '">' + (numbered ? (i + 1) + ". " : "") + esc(n) + "</button>").join("");
+// Collections of places to centre the radar on, each with a satellite thumbnail
+const PSETS = [
+  { id: "uk", tab: "UK airports", desc: "The UK's main airports, plus Dad's local ones.", list: [["Heathrow","London",51.471,-0.46],["Gatwick","London",51.149,-0.186],["Manchester","North West",53.349,-2.28],["Birmingham","Midlands",52.454,-1.748],["Southampton","Down the road",50.95,-1.357],["Bournemouth","Dorset",50.78,-1.84],["Stansted","London",51.885,0.235],["Edinburgh","Scotland",55.95,-3.372]] },
+  { id: "busy", tab: "World's busiest", rank: true, desc: "The ten busiest airports of 2025 by passengers (ACI World).", list: [["Atlanta","USA",33.637,-84.428],["Dubai","UAE",25.25,55.371],["Tokyo Haneda","Japan",35.55,139.787],["Dallas/Fort Worth","USA",32.897,-97.038],["Shanghai Pudong","China",31.143,121.805],["Chicago O'Hare","USA",41.979,-87.905],["London Heathrow","UK",51.471,-0.46],["Istanbul","Türkiye",41.275,28.732],["Guangzhou","China",23.392,113.299],["Denver","USA",39.86,-104.674]] },
+  { id: "scenic", tab: "Scenic approaches", desc: "Ten famously dramatic landings. Remote ones may show few aircraft, as receiver coverage is thin.", list: [["Barra","Scotland · beach runway",57.023,-7.443],["Princess Juliana","St Maarten · low over the beach",18.041,-63.109],["Gibraltar","Under the Rock",36.152,-5.35],["Madeira","Portugal · runway on stilts",32.698,-16.775],["Queenstown","New Zealand · alpine valley",-45.019,168.746],["Nice","France · along the Riviera",43.658,7.216],["Innsbruck","Austria · between the Alps",47.26,11.344],["Skiathos","Greece · over the beach",39.177,23.504],["London City","Steep approach over the Thames",51.505,0.055],["Malé","Maldives · island runway",4.192,73.529]] },
+  { id: "mil", tab: "Military bases", desc: "Transports and tankers usually show; fighters often don't broadcast, and military routes are never listed.", list: [["RAF Brize Norton","A400M, Voyager, C-17",51.75,-1.584],["RAF Lakenheath","USAF F-35 and F-15",52.41,0.561],["RAF Mildenhall","USAF tankers, special ops",52.362,0.486],["RAF Coningsby","Typhoons and the BBMF",53.093,-0.166],["RAF Lossiemouth","P-8 Poseidon, Typhoons",57.705,-3.339],["RAF Waddington","RC-135, Red Arrows",53.166,-0.524],["Ramstein","Germany · USAF airlift hub",49.437,7.6],["Nellis AFB","Nevada · Red Flag",36.236,-115.034],["Edwards AFB","California · test flying",34.911,-117.886],["Joint Base Andrews","Air Force One's home",38.811,-76.867]] }
+];
+let ptab = "uk";
+function thumb(la, lo) {  // the Esri satellite tile containing this point, zoom 13
+  const z = 13, n = 2 ** z, r = la * Math.PI / 180;
+  const x = Math.floor((lo + 180) / 360 * n), y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+  return TILES.sat.replace("{z}", z).replace("{y}", y).replace("{x}", x);
 }
-quick(QUICK_UK, "qUK"); quick(QUICK_WORLD, "qWorld", true);
-["qUK", "qWorld"].forEach(id => $(id).addEventListener("click", e => {
+function drawPlaces() {
+  $("ptabs").innerHTML = PSETS.map(t => '<button role="tab" data-t="' + t.id + '" class="' + (t.id === ptab ? "on" : "") + '">' + esc(t.tab) + "</button>").join("");
+  const set = PSETS.find(t => t.id === ptab);
+  $("pdesc").textContent = set.desc;
+  $("pgrid").innerHTML = set.list.map(([n, sub, la, lo], i) => {
+    const on = Math.abs(spot.lat - la) < 0.02 && Math.abs(spot.lon - lo) < 0.02;
+    return '<button data-i="' + i + '" class="' + (on ? "on" : "") + '"><div class="pimg" style="background-image:url(\'' + thumb(la, lo) + '\')">' + (set.rank ? "<i>" + (i + 1) + "</i>" : "") + "<em>Showing</em></div>" +
+      '<div class="ptxt"><b>' + esc(n) + "</b><span>" + esc(sub) + "</span></div></button>";
+  }).join("");
+  $("nowPlace").textContent = spot.name || "this spot";
+}
+$("ptabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ptab = b.dataset.t; drawPlaces(); });
+$("pgrid").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  const a = AIRPORTS.find(x => x[3] === b.dataset.c);
-  if (!a) { $("msg").textContent = "Airport list still loading, try again in a moment."; return; }
-  useSpot({ lat: a[1], lon: a[2], name: b.dataset.n });
-}));
+  const p = PSETS.find(t => t.id === ptab).list[Number(b.dataset.i)];
+  useSpot({ lat: p[2], lon: p[3], name: p[0] }); drawPlaces();
+});
 $("loc").addEventListener("click", openSet);
+$("gear").addEventListener("click", openSet);
 $("back").addEventListener("click", e => { e.stopPropagation(); backToNearest(); });
 $("find").addEventListener("click", find);
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") find(); });
