@@ -17,7 +17,9 @@ button{font:inherit;font-weight:700;font-size:17px;background:#86ffb0;color:#061
 <script>
 const LOGO = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><radialGradient id="g" cx="32" cy="32" r="27" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#86ffb0" stop-opacity=".15"/><stop offset="1" stop-color="#86ffb0" stop-opacity=".75"/></radialGradient></defs><circle cx="32" cy="32" r="28" fill="#0f2622" stroke="#3fbf7a" stroke-width="2.5"/><circle cx="32" cy="32" r="18" fill="none" stroke="#2f8f5a" stroke-width="1.6"/><circle cx="32" cy="32" r="8.5" fill="none" stroke="#2f8f5a" stroke-width="1.4"/><path d="M32 32 L32 4.5 A27.5 27.5 0 0 1 55.8 18.3 Z" fill="url(#g)"/><g transform="translate(19 41) rotate(45) scale(.62)" fill="#ff7a59" stroke="#0f2622" stroke-width="1.6" stroke-linejoin="round"><path d="M0 -12 L2.4 -3 L11 2 L11 5 L2.4 2.2 L1.8 8 L5 11 L5 12.5 L0 11.5 L-5 12.5 L-5 11 L-1.8 8 L-2.4 2.2 L-11 5 L-11 2 L-2.4 -3 Z"/></g><g transform="translate(44 15) rotate(-60) scale(.5)" fill="#86ffb0"><path d="M0 -12 L2.4 -3 L11 2 L11 5 L2.4 2.2 L1.8 8 L5 11 L5 12.5 L0 11.5 L-5 12.5 L-5 11 L-1.8 8 L-2.4 2.2 L-11 5 L-11 2 L-2.4 -3 Z"/></g><circle cx="32" cy="32" r="2.6" fill="#ffd27a"/></svg>`);
 const SETS = [
-  { id: "tablet-portrait", label: "Tablet · upright (recommended)", note: "1600 × 2664 · plain, for home and lock", w: 1600, h: 2664, brand: false },
+  { id: "tablet-any-name", label: "Tablet · upright or sideways, with name (recommended)", note: "2400 × 2400 · stays sharp when the tablet turns", w: 2400, h: 2400, brand: true, safe: true },
+  { id: "tablet-any", label: "Tablet · upright or sideways, plain", note: "2400 × 2400", w: 2400, h: 2400, brand: false, safe: true },
+  { id: "tablet-portrait", label: "Tablet · upright only", note: "1600 × 2664 · plain, for home and lock", w: 1600, h: 2664, brand: false },
   { id: "tablet-portrait-name", label: "Tablet · upright, with name", note: "1600 × 2664 · name in the middle of the radar", w: 1600, h: 2664, brand: true },
   { id: "tablet-landscape", label: "Tablet · sideways", note: "2664 × 1600 · plain", w: 2664, h: 1600, brand: false }
 ];
@@ -30,7 +32,7 @@ function plane(c, x, y, s, rot, col, a) {
 async function draw(cv, o) {
   const c = cv.getContext("2d"), W = o.w, H = o.h, m = Math.min(W, H);
   cv.width = W; cv.height = H;
-  const cx = W / 2, cy = H * (o.brand ? 0.5 : 0.48), R = (o.h > o.w ? W * 0.62 : m * 0.46);
+  const cx = W / 2, cy = o.safe ? H / 2 : H * (o.brand ? 0.5 : 0.48), R = o.safe ? W * 0.285 : (o.h > o.w ? W * 0.62 : m * 0.46);
   // background: deep teal, lit from the radar centre
   let g = c.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(W, H) * 0.6);
   g.addColorStop(0, "#14312f"); g.addColorStop(0.55, "#0e1f21"); g.addColorStop(1, "#070f10");
@@ -54,11 +56,13 @@ async function draw(cv, o) {
     const img = new Image(); img.src = LOGO; await img.decode();
     const by = cy, fs = m * 0.058, ls = fs * 1.3;
     const dg = c.createRadialGradient(cx, cy, 0, cx, cy, R * 0.45); dg.addColorStop(0, "rgba(7,15,16,.85)"); dg.addColorStop(1, "rgba(7,15,16,0)"); c.fillStyle = dg; c.beginPath(); c.arc(cx, cy, R * 0.45, 0, Math.PI * 2); c.fill();
-    c.font = "700 " + fs + "px 'Atkinson Hyperlegible', sans-serif"; const tw = c.measureText("Daley Skywatcher").width, gap = fs * 0.4, tot = ls + gap + tw;
-    c.drawImage(img, cx - tot / 2, by - ls * 0.62, ls, ls);
-    c.fillStyle = "#86ffb0"; c.textBaseline = "middle"; c.fillText("Daley Skywatcher", cx - tot / 2 + ls + gap, by);
-    c.font = "400 " + fs * 0.42 + "px 'Atkinson Hyperlegible', sans-serif"; c.fillStyle = "rgba(198,214,209,.85)"; c.textAlign = "center";
-    c.fillText("Live aircraft overhead", cx, by + fs * 0.95);
+    let fsz = fs; c.font = "700 " + fsz + "px 'Atkinson Hyperlegible', sans-serif";
+    if (o.safe) { const lim = W * 0.46; for (let k = 0; k < 40; k++) { const t = fsz * 1.3 + fsz * 0.4 + c.measureText("Daley Skywatcher").width; if (t <= lim) break; fsz *= 0.96; c.font = "700 " + fsz + "px 'Atkinson Hyperlegible', sans-serif"; } }
+    const lsz = fsz * 1.3, tw = c.measureText("Daley Skywatcher").width, gap = fsz * 0.4, tot = lsz + gap + tw;
+    c.drawImage(img, cx - tot / 2, by - lsz * 0.62, lsz, lsz);
+    c.fillStyle = "#86ffb0"; c.textBaseline = "middle"; c.fillText("Daley Skywatcher", cx - tot / 2 + lsz + gap, by);
+    c.font = "400 " + fsz * 0.42 + "px 'Atkinson Hyperlegible', sans-serif"; c.fillStyle = "rgba(198,214,209,.85)"; c.textAlign = "center";
+    c.fillText("Live aircraft overhead", cx, by + fsz * 0.95);
   }
 }
 const grid = document.getElementById("g");
