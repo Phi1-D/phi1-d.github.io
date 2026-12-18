@@ -233,7 +233,7 @@ body.portrait .box .seg button{padding:12px 0}
     <div id="rareList"></div>
   </div></div>
   <div class="set" id="set"><div class="box sbox">
-    <div class="bhd"><div class="stitle"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#86ffb0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg><h2>Settings</h2><small id="ver">version 18 Dec 00:45</small></div><button id="close" class="go">Done</button></div>
+    <div class="bhd"><div class="stitle"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#86ffb0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg><h2>Settings</h2><small id="ver">version 18 Dec 11:10</small></div><button id="close" class="go">Done</button></div>
     <div class="srow">
       <section class="scard sloc"><p class="sec">Location</p><p class="now">Now showing <b id="nowPlace">Hythe</b></p>
         <div class="row"><input id="q" placeholder="Postcode, town or city anywhere" autocomplete="off"><button class="go" id="find">Find</button></div>
@@ -245,7 +245,7 @@ body.portrait .box .seg button{padding:12px 0}
       <div class="tabs" id="ptabs" role="tablist"></div>
       <p class="pdesc" id="pdesc"></p>
       <div class="pgrid" id="pgrid"></div>
-      <p class="pcred">Photos from Wikipedia (Wikimedia Commons, free licences). Satellite view where no photo is available © Esri, Maxar, Earthstar Geographics</p></section>
+      <p class="pcred">Airport photos from Wikipedia (Wikimedia Commons, free licences). Satellite view where no photo is available © Esri, Maxar, Earthstar Geographics</p></section>
   </div></div>
 </div>
 
@@ -776,13 +776,13 @@ async function find() {
 }
 // Collections of places to centre the radar on, each with a satellite thumbnail
 const PSETS = [
-  { id: "uk", tab: "UK airports", desc: "The UK's main airports, plus Dad's local ones.", list: [["Heathrow","London",51.471,-0.46,"London"],["Gatwick","London",51.149,-0.186,"Tower Bridge"],["Manchester","North West",53.349,-2.28,"Manchester"],["Birmingham","Midlands",52.454,-1.748,"Birmingham"],["Southampton","Down the road",50.95,-1.357,"Southampton"],["Bournemouth","Dorset",50.78,-1.84,"Bournemouth"],["Stansted","London",51.885,0.235,"City of London"],["Edinburgh","Scotland",55.95,-3.372,"Edinburgh"]] },
-  { id: "busy", tab: "World's busiest", rank: true, desc: "The ten busiest airports of 2025 by passengers (ACI World).", list: [["Atlanta","USA",33.637,-84.428,"Atlanta"],["Dubai","UAE",25.25,55.371,"Dubai"],["Tokyo Haneda","Japan",35.55,139.787,"Tokyo"],["Dallas/Fort Worth","USA",32.897,-97.038,"Dallas"],["Shanghai Pudong","China",31.143,121.805,"Shanghai"],["Chicago O'Hare","USA",41.979,-87.905,"Chicago"],["London Heathrow","UK",51.471,-0.46,"Palace of Westminster"],["Istanbul","Türkiye",41.275,28.732,"Istanbul"],["Guangzhou","China",23.392,113.299,"Guangzhou"],["Denver","USA",39.86,-104.674,"Denver"]] },
-  { id: "scenic", tab: "Scenic approaches", desc: "Ten famously dramatic landings. Remote ones may show few aircraft, as receiver coverage is thin.", list: [["Barra","Scotland · beach runway",57.023,-7.443,"Barra Airport"],["Princess Juliana","St Maarten · low over the beach",18.041,-63.109,"Maho Beach"],["Gibraltar","Under the Rock",36.152,-5.35,"Upper Rock Nature Reserve"],["Madeira","Portugal · runway on stilts",32.698,-16.775,"Funchal"],["Queenstown","New Zealand · alpine valley",-45.019,168.746,"Queenstown, New Zealand"],["Nice","France · along the Riviera",43.658,7.216,"Nice"],["Innsbruck","Austria · between the Alps",47.26,11.344,"Innsbruck"],["Skiathos","Greece · over the beach",39.177,23.504,"Skiathos"],["London City","Steep approach over the Thames",51.505,0.055,"Canary Wharf"],["Malé","Maldives · island runway",4.192,73.529,"Malé"]] },
-  { id: "mil", tab: "Military bases", desc: "Transports and tankers usually show; fighters often don't broadcast, and military routes are never listed.", list: [["RAF Brize Norton","A400M, Voyager, C-17",51.75,-1.584,"RAF Brize Norton"],["RAF Lakenheath","USAF F-35 and F-15",52.41,0.561,"RAF Lakenheath"],["RAF Mildenhall","USAF tankers, special ops",52.362,0.486,"RAF Mildenhall"],["RAF Coningsby","Typhoons and the BBMF",53.093,-0.166,"RAF Coningsby"],["RAF Lossiemouth","P-8 Poseidon, Typhoons",57.705,-3.339,"RAF Lossiemouth"],["RAF Waddington","RC-135, Red Arrows",53.166,-0.524,"RAF Waddington"],["Ramstein","Germany · USAF airlift hub",49.437,7.6,"Ramstein Air Base"],["Nellis AFB","Nevada · Red Flag",36.236,-115.034,"Nellis Air Force Base"],["Edwards AFB","California · test flying",34.911,-117.886,"Edwards Air Force Base"],["Joint Base Andrews","Air Force One's home",38.811,-76.867,"Air Force One"]] }
+  { id: "uk", tab: "UK airports", desc: "The UK's main airports, plus Dad's local ones.", list: [["Heathrow","London",51.471,-0.46,"Heathrow Airport"],["Gatwick","London",51.149,-0.186,"Gatwick Airport"],["Manchester","North West",53.349,-2.28,"Manchester Airport"],["Birmingham","Midlands",52.454,-1.748,"Birmingham Airport"],["Southampton","Down the road",50.95,-1.357,"Southampton Airport"],["Bournemouth","Dorset",50.78,-1.84,"Bournemouth Airport"],["Stansted","London",51.885,0.235,"London Stansted Airport"],["Edinburgh","Scotland",55.95,-3.372,"Edinburgh Airport"]] },
+  { id: "busy", tab: "World's busiest", rank: true, desc: "The ten busiest airports of 2025 by passengers (ACI World).", list: [["Atlanta","USA",33.637,-84.428,"Hartsfield–Jackson Atlanta International Airport"],["Dubai","UAE",25.25,55.371,"Dubai International Airport"],["Tokyo Haneda","Japan",35.55,139.787,"Haneda Airport"],["Dallas/Fort Worth","USA",32.897,-97.038,"Dallas Fort Worth International Airport"],["Shanghai Pudong","China",31.143,121.805,"Shanghai Pudong International Airport"],["Chicago O'Hare","USA",41.979,-87.905,"O'Hare International Airport"],["London Heathrow","UK",51.471,-0.46,"Heathrow Airport"],["Istanbul","Türkiye",41.275,28.732,"Istanbul Airport"],["Guangzhou","China",23.392,113.299,"Guangzhou Baiyun International Airport"],["Denver","USA",39.86,-104.674,"Denver International Airport"]] },
+  { id: "scenic", tab: "Scenic approaches", desc: "Ten famously dramatic landings. Remote ones may show few aircraft, as receiver coverage is thin.", list: [["Barra","Scotland · beach runway",57.023,-7.443,"Barra Airport"],["Princess Juliana","St Maarten · low over the beach",18.041,-63.109,"Princess Juliana International Airport"],["Gibraltar","Under the Rock",36.152,-5.35,"Gibraltar International Airport"],["Madeira","Portugal · runway on stilts",32.698,-16.775,"Madeira Airport"],["Queenstown","New Zealand · alpine valley",-45.019,168.746,"Queenstown Airport"],["Nice","France · along the Riviera",43.658,7.216,"Nice Côte d'Azur Airport"],["Innsbruck","Austria · between the Alps",47.26,11.344,"Innsbruck Airport"],["Skiathos","Greece · over the beach",39.177,23.504,"Skiathos Airport"],["London City","Steep approach over the Thames",51.505,0.055,"London City Airport"],["Malé","Maldives · island runway",4.192,73.529,"Velana International Airport"]] },
+  { id: "mil", tab: "Military bases", desc: "Transports and tankers usually show; fighters often don't broadcast, and military routes are never listed.", list: [["RAF Brize Norton","A400M, Voyager, C-17",51.75,-1.584,"RAF Brize Norton"],["RAF Lakenheath","USAF F-35 and F-15",52.41,0.561,"RAF Lakenheath"],["RAF Mildenhall","USAF tankers, special ops",52.362,0.486,"RAF Mildenhall"],["RAF Coningsby","Typhoons and the BBMF",53.093,-0.166,"RAF Coningsby"],["RAF Lossiemouth","P-8 Poseidon, Typhoons",57.705,-3.339,"RAF Lossiemouth"],["RAF Waddington","RC-135, Red Arrows",53.166,-0.524,"RAF Waddington"],["Ramstein","Germany · USAF airlift hub",49.437,7.6,"Ramstein Air Base"],["Nellis AFB","Nevada · Red Flag",36.236,-115.034,"Nellis Air Force Base"],["Edwards AFB","California · test flying",34.911,-117.886,"Edwards Air Force Base"],["Joint Base Andrews","Air Force One's home",38.811,-76.867,"Joint Base Andrews"]] }
 ];
 let ptab = "uk";
-const photos = load("radarPhotos2", {});
+const photos = load("radarPhotos3", {});
 function thumb(la, lo) {  // the Esri satellite tile containing this point, zoom 13
   const z = 13, n = 2 ** z, r = la * Math.PI / 180;
   const x = Math.floor((lo + 180) / 360 * n), y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
@@ -802,9 +802,17 @@ function drawPlaces() {
   $("pgrid").querySelectorAll(".pimg").forEach(async el => {
     const w = el.dataset.w; if (!w || photos[w]) return;
     try {
-      const j = await (await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(w.replace(/ /g, "_")))).json();
-      const src = (j.thumbnail && j.thumbnail.source) || ""; if (!src || /\.svg/i.test(src)) return;
-      photos[w] = src.replace(/\/(\d+)px-/, "/500px-"); store("radarPhotos2", photos);
+      // The article's lead photo, or failing that its first real photograph (skipping logos, maps and emblems)
+      const k = encodeURIComponent(w.replace(/ /g, "_")), bad = u => !u || /\.svg|\.png|logo|map|locator|emblem|badge|seal|crest|flag|coat_of_arms|diagram|insignia|location/i.test(u);
+      const j = await (await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + k)).json();
+      let src = j.thumbnail && j.thumbnail.source;
+      if (bad(src)) {
+        const m = await (await fetch("https://en.wikipedia.org/api/rest_v1/page/media-list/" + k)).json();
+        const it = (m.items || []).find(x => x.type === "image" && /\.jpe?g$/i.test(x.title || "") && !bad(x.title) && x.srcset && x.srcset[0]);
+        src = it ? (it.srcset[0].src.startsWith("//") ? "https:" : "") + it.srcset[0].src : "";
+      }
+      if (!src) return;
+      photos[w] = src.replace(/\/(\d+)px-/, "/500px-"); store("radarPhotos3", photos);
       el.style.backgroundImage = "url('" + photos[w] + "')";
     } catch (e) {}
   });
