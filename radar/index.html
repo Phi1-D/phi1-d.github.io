@@ -128,7 +128,7 @@ body.portrait .box button,body.portrait .box input{padding:14px 18px}
 body.portrait .bhd{margin-bottom:10px}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding:0 6px}
 .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
-.brand b{font-size:32px;letter-spacing:.3px;color:var(--ph);line-height:1}
+.brand b{font-size:42px;letter-spacing:.3px;color:var(--ph);line-height:1}
 .locb{font:inherit;position:absolute;left:18px;top:14px;z-index:2;display:flex;align-items:center;gap:9px;background:rgba(0,0,0,.55);border:0;border-radius:12px;padding:6px 14px;color:var(--ink);cursor:pointer;font-size:20px;white-space:nowrap;max-width:440px}
 .locb span{overflow:hidden;text-overflow:ellipsis}
 .locb b{font-weight:700;flex:none;color:var(--ink)}
@@ -141,10 +141,10 @@ body.portrait .bhd{margin-bottom:10px}
 .clock{font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .date{font-size:17px;color:var(--mute);line-height:1.2}
 body.portrait .stage{grid-template-rows:64px 720px minmax(0,1fr)}
-body.portrait .top{gap:14px;padding:0 2px}
+body.portrait .top{gap:10px;padding:0 2px}
 body.portrait .brand{gap:8px}
-body.portrait .brand svg{width:44px;height:44px}
-body.portrait .brand b{font-size:32px}
+body.portrait .brand svg{width:48px;height:48px}
+body.portrait .brand b{font-size:36px}
 .brand b,.date,.wx span{white-space:nowrap}
 .wx i{font-style:normal}
 body.portrait .wx .vis{display:none}
@@ -203,7 +203,7 @@ body.portrait .box .seg button{padding:12px 0}
 <body>
 <div class="stage" id="stage">
   <header class="top">
-    <div class="brand"><svg width="44" height="44" aria-hidden="true" viewBox="0 0 64 64"><defs><radialGradient id="g" cx="32" cy="32" r="27" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#86ffb0" stop-opacity=".15"/><stop offset="1" stop-color="#86ffb0" stop-opacity=".75"/></radialGradient></defs><circle cx="32" cy="32" r="28" fill="#0f2622" stroke="#3fbf7a" stroke-width="2.5"/><circle cx="32" cy="32" r="18" fill="none" stroke="#2f8f5a" stroke-width="1.6"/><circle cx="32" cy="32" r="8.5" fill="none" stroke="#2f8f5a" stroke-width="1.4"/><path d="M32 32 L32 4.5 A27.5 27.5 0 0 1 55.8 18.3 Z" fill="url(#g)"/><g transform="translate(19 41) rotate(45) scale(.62)" fill="#ff7a59" stroke="#0f2622" stroke-width="1.6" stroke-linejoin="round"><path d="M0 -12 L2.4 -3 L11 2 L11 5 L2.4 2.2 L1.8 8 L5 11 L5 12.5 L0 11.5 L-5 12.5 L-5 11 L-1.8 8 L-2.4 2.2 L-11 5 L-11 2 L-2.4 -3 Z"/></g><g transform="translate(44 15) rotate(-60) scale(.5)" fill="#86ffb0"><path d="M0 -12 L2.4 -3 L11 2 L11 5 L2.4 2.2 L1.8 8 L5 11 L5 12.5 L0 11.5 L-5 12.5 L-5 11 L-1.8 8 L-2.4 2.2 L-11 5 L-11 2 L-2.4 -3 Z"/></g><circle cx="32" cy="32" r="2.6" fill="#ffd27a"/></svg><b>Daley Skywatcher</b></div>
+    <div class="brand"><svg width="54" height="54" aria-hidden="true" viewBox="0 0 64 64"><defs><radialGradient id="g" cx="32" cy="32" r="27" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#86ffb0" stop-opacity=".15"/><stop offset="1" stop-color="#86ffb0" stop-opacity=".75"/></radialGradient></defs><circle cx="32" cy="32" r="28" fill="#0f2622" stroke="#3fbf7a" stroke-width="2.5"/><circle cx="32" cy="32" r="18" fill="none" stroke="#2f8f5a" stroke-width="1.6"/><circle cx="32" cy="32" r="8.5" fill="none" stroke="#2f8f5a" stroke-width="1.4"/><path d="M32 32 L32 4.5 A27.5 27.5 0 0 1 55.8 18.3 Z" fill="url(#g)"/><g transform="translate(19 41) rotate(45) scale(.62)" fill="#ff7a59" stroke="#0f2622" stroke-width="1.6" stroke-linejoin="round"><path d="M0 -12 L2.4 -3 L11 2 L11 5 L2.4 2.2 L1.8 8 L5 11 L5 12.5 L0 11.5 L-5 12.5 L-5 11 L-1.8 8 L-2.4 2.2 L-11 5 L-11 2 L-2.4 -3 Z"/></g><g transform="translate(44 15) rotate(-60) scale(.5)" fill="#86ffb0"><path d="M0 -12 L2.4 -3 L11 2 L11 5 L2.4 2.2 L1.8 8 L5 11 L5 12.5 L0 11.5 L-5 12.5 L-5 11 L-1.8 8 L-2.4 2.2 L-11 5 L-11 2 L-2.4 -3 Z"/></g><circle cx="32" cy="32" r="2.6" fill="#ffd27a"/></svg><b>Daley Skywatcher</b></div>
     <div class="wx"><b id="wxT">&ndash;</b><span id="wxD">Weather loading</span></div>
     <div class="clk"><div class="clock" id="clk">--:--</div><div class="date" id="dt"></div></div>
     <button class="gear" id="gear" aria-label="Settings"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#c6d6d1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg></button>
@@ -233,7 +233,7 @@ body.portrait .box .seg button{padding:12px 0}
     <div id="rareList"></div>
   </div></div>
   <div class="set" id="set"><div class="box sbox">
-    <div class="bhd"><div class="stitle"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#86ffb0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg><h2>Settings</h2><small id="ver">version 18 Dec 11:10</small></div><button id="close" class="go">Done</button></div>
+    <div class="bhd"><div class="stitle"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#86ffb0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg><h2>Settings</h2><small id="ver">version 18 Dec 11:25</small></div><button id="close" class="go">Done</button></div>
     <div class="srow">
       <section class="scard sloc"><p class="sec">Location</p><p class="now">Now showing <b id="nowPlace">Hythe</b></p>
         <div class="row"><input id="q" placeholder="Postcode, town or city anywhere" autocomplete="off"><button class="go" id="find">Find</button></div>
